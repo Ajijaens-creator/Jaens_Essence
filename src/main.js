@@ -35,38 +35,48 @@ const desktop = window.matchMedia('(min-width: 1024px)');
 /* ---------------- Routing ---------------- */
 function route() {
   const r = parseHash(location.hash);
-  if (r.redirect) { history.replaceState(null, '', hrefFor(r.portal.id, r.module.id)); }
+  if (r.redirect) { history.replaceState(null, '', hrefFor(r.portal.id, r.module.id, r.page?.id)); }
   state.portal = r.portal;
   state.module = r.module;
+  state.page = r.page ?? null;
   closeAll({ restoreFocus: false });
   renderChrome();
 
   if (r.notFound) {
     el.main.innerHTML = notFound({ portal: r.portal, slug: r.notFound });
   } else {
-    const { html, mount } = renderView({ portal: r.portal, module: r.module });
+    const { html, mount } = renderView({ portal: r.portal, module: r.module, page: r.page });
     el.main.innerHTML = html;
     mount?.(el.main);
   }
-  document.title = `${r.module?.name ?? 'Not found'} · ${r.portal.name} · ESSENCE`;
+  document.title = `${r.page && r.page.id !== 'overview' ? `${r.page.name} · ` : ''}${r.module?.name ?? 'Not found'} · ${r.portal.name} · ESSENCE`;
   window.scrollTo(0, 0);
   if (!state.firstRender) $('#page-title', el.main)?.focus({ preventScroll: true });
   state.firstRender = false;
 }
 
 function renderChrome() {
-  const { portal, module } = state;
+  const { portal, module, page } = state;
   const link = (m) => {
     const href = hrefFor(portal.id, m.id);
-    const current = module?.id === m.id ? ' aria-current="page"' : '';
-    return `<li><a class="nav-link" href="${href}"${current}>${icon(m.icon)}<span>${esc(m.name)}</span></a></li>`;
+    const here = module?.id === m.id;
+    const current = here && !m.pages ? ' aria-current="page"' : here ? ' aria-current="true"' : '';
+    // Workspaces (Batch 4) list their sub-pages under the active workspace.
+    const sub = here && m.pages ? `<ul class="nav-sub" aria-label="${esc(m.name)} pages">${m.pages.map((pg) => `<li><a class="nav-sublink" href="${hrefFor(portal.id, m.id, pg.id)}"${page?.id === pg.id ? ' aria-current="page"' : ''}>${esc(pg.name)}</a></li>`).join('')}</ul>` : '';
+    return `<li><a class="nav-link" href="${m.pages ? hrefFor(portal.id, m.id, m.pages[0].id) : href}"${current}${m.pages ? ` aria-expanded="${here}"` : ''}>${icon(m.icon)}<span>${esc(m.name)}</span></a>${sub}</li>`;
   };
-  el.nav.innerHTML = portal.modules.map(link).join('');
+  // Optional `group` on modules renders a heading before the first module of each group.
+  let group;
+  el.nav.innerHTML = portal.modules.map((m) => {
+    const head = m.group && m.group !== group ? `<li class="nav-label nav-label--group" role="presentation">${esc(m.group)}</li>` : '';
+    group = m.group;
+    return head + link(m);
+  }).join('');
   el.navSystem.innerHTML = Object.values(SYSTEM_PAGES).map(link).join('');
   el.chip.innerHTML = `<span class="portal-chip__icon">${icon(portal.icon)}</span><div><div class="portal-chip__label">Portal · ${esc(portal.role)}</div><div class="portal-chip__name">${esc(portal.name)}</div></div>`;
   el.select.value = portal.id;
   $$('a[aria-label="ESSENCE home"]').forEach((a) => (a.href = hrefFor(portal.id)));
-  el.crumb.innerHTML = `<li><a href="${hrefFor(portal.id)}" style="color:inherit;text-decoration:none">ESSENCE</a></li><li>${esc(portal.name)}</li>${module ? `<li aria-current="page">${esc(module.name)}</li>` : ''}`;
+  el.crumb.innerHTML = `<li><a href="${hrefFor(portal.id)}" style="color:inherit;text-decoration:none">ESSENCE</a></li><li>${esc(portal.name)}</li>${module && page ? `<li><a href="${hrefFor(portal.id, module.id, module.pages[0].id)}" style="color:inherit;text-decoration:none">${esc(module.name)}</a></li><li aria-current="page">${esc(page.name)}</li>` : module ? `<li aria-current="page">${esc(module.name)}</li>` : ''}`;
   renderNotifDot();
 }
 
@@ -168,8 +178,8 @@ el.notifs.addEventListener('click', (e) => {
 const chat = $('#chat');
 let greeted = false;
 function openAI(prompt) {
-  $('#ai-context').textContent = `Context: ${state.portal.name}${state.module && state.module.id !== 'overview' ? ` › ${state.module.name}` : ''} · simulated`;
-  $('#ai-chips').innerHTML = suggestions(state.portal.id).map((s) => `<button type="button" class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('');
+  $('#ai-context').textContent = `Context: ${state.portal.name}${state.module && state.module.id !== 'overview' ? ` › ${state.module.name}` : ''}${state.page ? ` › ${state.page.name}` : ''} · simulated`;
+  $('#ai-chips').innerHTML = suggestions(state.portal.id, state.module?.id).map((s) => `<button type="button" class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('');
   if (!greeted) {
     addMsg('ai', respond('hello', { portal: state.portal, module: state.module }).text);
     greeted = true;
@@ -203,7 +213,7 @@ function ask(raw) {
   const typing = addMsg('ai', 'Thinking (simulated)…');
   typing.classList.add('msg--typing');
   typing.setAttribute('aria-hidden', 'true');
-  const reply = respond(q, { portal: state.portal, module: state.module });
+  const reply = respond(q, { portal: state.portal, module: state.module, page: state.page });
   setTimeout(() => { typing.remove(); addMsg('ai', reply.text, reply.approval); }, 450);
 }
 $('#ai-form').addEventListener('submit', (e) => {

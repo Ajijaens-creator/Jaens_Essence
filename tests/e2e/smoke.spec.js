@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { PORTALS } from '../../src/data/portals.js';
 
-const ALL_ROUTES = PORTALS.flatMap((p) => [...p.modules.map((m) => `#/${p.id}/${m.id}`), `#/${p.id}/settings`, `#/${p.id}/permissions`]);
+// Modules with sub-pages (Batch 4 workspaces) contribute one route per page.
+const ALL_ROUTES = PORTALS.flatMap((p) => [...p.modules.flatMap((m) => (m.pages ? m.pages.map((pg) => `#/${p.id}/${m.id}/${pg.id}`) : [`#/${p.id}/${m.id}`])), `#/${p.id}/settings`, `#/${p.id}/permissions`]);
 
 function watchErrors(page) {
   const errors = [];
@@ -11,7 +12,7 @@ function watchErrors(page) {
 }
 
 test('every portal and module route renders a heading with no errors or horizontal overflow', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const errors = watchErrors(page);
   await page.goto('./');
   for (const r of ALL_ROUTES) {

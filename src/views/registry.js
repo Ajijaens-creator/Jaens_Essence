@@ -13,8 +13,9 @@ import { tiers } from './tiers.js';
 import { revenue } from './revenue.js';
 import { permissions, settings } from './system.js';
 import { SALES_VIEWS } from '../modules/sales/views/index.js';
+import { workspace } from '../modules/intelligence/views/index.js';
 
-export const VIEWS = { overview, records, catalog, bundles, tiers, revenue, settings, permissions, ...SALES_VIEWS };
+export const VIEWS = { overview, records, catalog, bundles, tiers, revenue, settings, permissions, ...SALES_VIEWS, workspace };
 
 export function renderView(ctx) {
   const view = VIEWS[ctx.module.kind];
