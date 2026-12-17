@@ -1,0 +1,23 @@
+/**
+ * View registry: maps a module `kind` (see data/portals.js) to its renderer.
+ * A renderer returns either an HTML string, or `{ html, mount(root) }` when it needs behaviour.
+ *
+ * To add a new screen in a later batch: create views/<name>.js, register its kind here,
+ * and point a module at it in data/portals.js.
+ */
+import { overview } from './overview.js';
+import { records } from './records.js';
+import { catalog } from './catalog.js';
+import { bundles } from './bundles.js';
+import { tiers } from './tiers.js';
+import { revenue } from './revenue.js';
+import { permissions, settings } from './system.js';
+
+export const VIEWS = { overview, records, catalog, bundles, tiers, revenue, settings, permissions };
+
+export function renderView(ctx) {
+  const view = VIEWS[ctx.module.kind];
+  if (!view) throw new Error(`No view registered for kind "${ctx.module.kind}"`);
+  const out = view(ctx);
+  return typeof out === 'string' ? { html: out } : out;
+}
