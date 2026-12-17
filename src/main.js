@@ -61,7 +61,11 @@ function renderChrome() {
     const current = module?.id === m.id ? ' aria-current="page"' : '';
     return `<li><a class="nav-link" href="${href}"${current}>${icon(m.icon)}<span>${esc(m.name)}</span></a></li>`;
   };
-  el.nav.innerHTML = portal.modules.map(link).join('');
+  // Optional grouped sub-navigation: ungrouped modules first, then one labelled list per `group`.
+  const groups = [];
+  for (const m of portal.modules) if (m.group && !groups.includes(m.group)) groups.push(m.group);
+  el.nav.innerHTML = portal.modules.filter((m) => !m.group).map(link).join('')
+    + groups.map((g, i) => `<li class="nav-group"><div class="nav-label" id="nav-g${i}">${esc(g)}</div><ul class="nav-list" aria-labelledby="nav-g${i}">${portal.modules.filter((m) => m.group === g).map(link).join('')}</ul></li>`).join('');
   el.navSystem.innerHTML = Object.values(SYSTEM_PAGES).map(link).join('');
   el.chip.innerHTML = `<span class="portal-chip__icon">${icon(portal.icon)}</span><div><div class="portal-chip__label">Portal · ${esc(portal.role)}</div><div class="portal-chip__name">${esc(portal.name)}</div></div>`;
   el.select.value = portal.id;
@@ -169,7 +173,7 @@ const chat = $('#chat');
 let greeted = false;
 function openAI(prompt) {
   $('#ai-context').textContent = `Context: ${state.portal.name}${state.module && state.module.id !== 'overview' ? ` › ${state.module.name}` : ''} · simulated`;
-  $('#ai-chips').innerHTML = suggestions(state.portal.id).map((s) => `<button type="button" class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('');
+  $('#ai-chips').innerHTML = suggestions(state.portal.id, state.module?.id).map((s) => `<button type="button" class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('');
   if (!greeted) {
     addMsg('ai', respond('hello', { portal: state.portal, module: state.module }).text);
     greeted = true;

@@ -4,6 +4,7 @@ import { money, pct } from '../../data/format.js';
 import { esc } from '../../ui/dom.js';
 import { icon } from '../../ui/icons.js';
 import { demoPill, pill } from '../../ui/components.js';
+import { openDialog } from '../../ui/dialog.js';
 import { STATE_LABEL, timelineFor, unitPriceFor, isCommissionTier, MAX_QTY } from './logic.js';
 
 export const STATE_TONE = { draft: 'neutral', submitted: 'warn', confirmed: 'gold', paid: 'gold', allocated: 'gold', packed: 'gold', shipped: 'gold', delivered: 'success', returned: 'warn', refunded: 'warn', cancelled: 'neutral' };
@@ -98,14 +99,9 @@ export function summaryCard(d, tier, { title = 'Draft summary', note } = {}) {
   </div>`;
 }
 
-/** A small explanatory dialog reusing the shell dialog element. */
+/** A small explanatory dialog, via the shared Batch 2 dialog helper. */
 export function openInfo(title, bodyHtml) {
-  const dlg = document.getElementById('dialog');
-  if (!dlg) return;
-  document.getElementById('dialog-title').textContent = title;
-  document.getElementById('dialog-body').innerHTML = bodyHtml;
-  // Lazy import keeps this module loadable outside the browser (unit tests).
-  import('../../ui/layers.js').then(({ openLayer }) => openLayer(dlg, { inertEls: [document.getElementById('shell')], initialFocus: () => dlg.querySelector('.dialog__foot .btn') }));
+  openDialog({ title, body: bodyHtml });
 }
 
 /** Approval card used for sensitive actions (refund, payout, price override). Approve stays disabled. */

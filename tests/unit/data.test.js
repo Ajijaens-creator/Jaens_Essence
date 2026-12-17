@@ -43,7 +43,7 @@ test('2027 plan sums to the Rp2 miliar target; cost assumptions total 25%', () =
 test('six portals, each with an Overview first and unique module ids', () => {
   assert.deepEqual(PORTALS.map((p) => p.name), ['Management', 'Operations', 'Distributor', 'Agent & Seller', 'Dropship Seller', 'Commerce']);
   for (const p of PORTALS) {
-    assert.equal(p.modules[0].kind, 'overview');
+    assert.match(p.modules[0].kind, /overview$/i); // Batch 2 uses opsOverview for Operations
     assert.equal(new Set(p.modules.map((m) => m.id)).size, p.modules.length, p.name);
     for (const m of p.modules) if (m.kind === 'records') assert.ok(DATASET_NAMES.includes(m.dataset), `${p.id}/${m.id}`);
   }
