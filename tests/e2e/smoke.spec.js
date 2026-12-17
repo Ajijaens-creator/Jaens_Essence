@@ -86,7 +86,7 @@ test('global search: Ctrl+K, filter, arrow keys and Enter navigate', async ({ pa
 });
 
 test('demo action opens an explanatory dialog; Escape closes it and focus returns', async ({ page }) => {
-  await page.goto('./#/operations/purchasing');
+  await page.goto('./#/distributor/reorder');
   const btn = page.getByRole('button', { name: 'New purchase order' });
   await btn.click();
   const dialog = page.getByRole('dialog', { name: /New purchase order/ });

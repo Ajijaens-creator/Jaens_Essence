@@ -12,8 +12,22 @@ import { bundles } from './bundles.js';
 import { tiers } from './tiers.js';
 import { revenue } from './revenue.js';
 import { permissions, settings } from './system.js';
+import { opsOverview } from './ops/overview.js';
+import { opsProducts } from './ops/products.js';
+import { opsBundles } from './ops/bundles.js';
+import { opsPricing } from './ops/pricing.js';
+import { opsInventory } from './ops/inventory.js';
+import { opsProcurement } from './ops/procurement.js';
+import { opsReceiving } from './ops/receiving.js';
+import { opsFulfillment } from './ops/fulfillment.js';
+import { opsShipping } from './ops/shipping.js';
+import { opsCopilot } from './ops/copilot.js';
 
-export const VIEWS = { overview, records, catalog, bundles, tiers, revenue, settings, permissions };
+export const VIEWS = {
+  overview, records, catalog, bundles, tiers, revenue, settings, permissions,
+  // Batch 2 — Operations (F03–F05)
+  opsOverview, opsProducts, opsBundles, opsPricing, opsInventory, opsProcurement, opsReceiving, opsFulfillment, opsShipping, opsCopilot,
+};
 
 export function renderView(ctx) {
   const view = VIEWS[ctx.module.kind];
