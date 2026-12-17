@@ -70,9 +70,9 @@ test('dashboard role tiles switch role; a menu the role lacks shows the permissi
   await page.goto('./#/commerce/overview?role=retail-cashier');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Retail Cashier workspace');
   await go(page, '#/commerce/marketplace');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Marketplace Orders isn’t in your menu');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Retail Orders isn’t in your menu');
   await page.getByRole('button', { name: 'Switch to E-Commerce Admin' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Marketplace Orders');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Retail Orders');
   await expect(page.locator('#portal-chip')).toContainText('E-Commerce Admin');
   await go(page, '#/commerce/overview');
   await page.getByRole('button', { name: /Outlet Supervisor/ }).first().click();
