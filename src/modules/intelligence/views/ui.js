@@ -133,14 +133,14 @@ export function audit(action, target, result = 'Session only, not executed') {
 export const auditLog = () => [...AUDIT];
 
 /** Delegated handler for locked buttons inside a page root. */
-export function wireLocked(root) {
+export function wireLocked(root, { label = 'Batch 4' } = {}) {
   // keep the active section pill visible in the horizontally scrolling sub-nav (tablet/mobile)
   const cur = root.querySelector('.b4-subnav [aria-current="page"]');
   if (cur?.parentElement) { const nav = cur.closest('.b4-subnav'); nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2; }
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-b4-locked]');
     if (!b) return;
-    openDialog(b.textContent.trim(), `<div class="demo-banner" role="note">${icon('lock')}<div><strong>Not available in Batch 4.</strong> ${esc(b.dataset.b4Locked)}</div></div><p class="caption" style="margin-top:12px">Nothing was posted, paid, sent or published. Real execution needs a backend with role policy, validation, approval, audit and idempotency, after Owner approval.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn btn--primary" data-action="close-layer">Got it</button></div>`);
+    openDialog(b.textContent.trim(), `<div class="demo-banner" role="note">${icon('lock')}<div><strong>Not available in ${esc(label)}.</strong> ${esc(b.dataset.b4Locked)}</div></div><p class="caption" style="margin-top:12px">Nothing was posted, paid, sent or published. Real execution needs a backend with role policy, validation, approval, audit and idempotency, after Owner approval.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn btn--primary" data-action="close-layer">Got it</button></div>`);
   });
 }
 

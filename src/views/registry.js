@@ -14,6 +14,7 @@ import { revenue } from './revenue.js';
 import { permissions, settings } from './system.js';
 import { SALES_VIEWS } from '../modules/sales/views/index.js';
 import { workspace } from '../modules/intelligence/views/index.js';
+import { platform } from '../modules/platform/views/index.js';
 import { opsOverview } from './ops/overview.js';
 import { opsProducts } from './ops/products.js';
 import { opsBundles } from './ops/bundles.js';
@@ -33,6 +34,8 @@ export const VIEWS = {
   ...SALES_VIEWS,
   // Batch 4 — Management workspaces (F10–F13)
   workspace,
+  // Batch 5 — Platform workspaces (F14–F15)
+  platform,
 };
 
 export function renderView(ctx) {
