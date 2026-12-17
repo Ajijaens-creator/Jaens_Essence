@@ -134,6 +134,9 @@ export const auditLog = () => [...AUDIT];
 
 /** Delegated handler for locked buttons inside a page root. */
 export function wireLocked(root) {
+  // keep the active section pill visible in the horizontally scrolling sub-nav (tablet/mobile)
+  const cur = root.querySelector('.b4-subnav [aria-current="page"]');
+  if (cur?.parentElement) { const nav = cur.closest('.b4-subnav'); nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2; }
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-b4-locked]');
     if (!b) return;
