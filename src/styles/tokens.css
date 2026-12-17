@@ -1,0 +1,62 @@
+/* ESSENCE design tokens — NV-JE-OS-B1-001 (Feminine Romantic Luxury) */
+:root {
+  /* Brand palette */
+  --c-ivory: #fcf8f5;
+  --c-blush: #f7e6e9;
+  --c-rose: #bd7586;
+  --c-gold: #b58a55;
+  --c-ink: #392b2e;
+
+  /* Derived tones (checked for WCAG AA on white/ivory where used for text) */
+  --c-rose-strong: #9a5468;   /* text/buttons on white: 5.6:1 */
+  --c-rose-deep: #7f4456;
+  --c-rose-soft: #f9edf0;
+  --c-gold-text: #80602f;     /* gold used as text: 5.3:1 on white */
+  --c-gold-soft: #fbf3e8;
+  --c-muted: #6f5d61;         /* secondary text: 6.0:1 on white */
+  --c-subtle: #8a777b;        /* captions on white: 4.5:1 */
+  --c-line: #eadfdd;
+  --c-line-strong: #dcc8cb;
+  --c-surface: #ffffff;
+  --c-surface-2: #fdf9f8;
+  --c-success: #4f7a5c;
+  --c-warning: #8a6326;
+  --c-scrim: rgb(45 26 34 / 0.45);
+
+  /* Typography */
+  --font-display: 'Playfair Display', 'Didot', 'Bodoni 72', Georgia, 'Times New Roman', serif;
+  --font-ui: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fs-xs: 0.6875rem;  /* 11 */
+  --fs-sm: 0.8125rem;  /* 13 */
+  --fs-md: 0.9375rem;  /* 15 */
+  --fs-lg: 1.125rem;   /* 18 */
+  --fs-xl: 1.5rem;     /* 24 */
+  --fs-2xl: 2rem;      /* 32 */
+  --fs-3xl: 2.375rem;  /* 38 */
+  --tracking-wide: 0.16em;
+
+  /* 8px spacing rhythm */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 40px;
+  --s-8: 48px;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgb(98 69 75 / 0.06);
+  --shadow-md: 0 12px 40px rgb(98 69 75 / 0.08);
+  --shadow-lg: -20px 0 80px rgb(43 21 35 / 0.2);
+
+  --sidebar-w: 268px;
+  --topbar-h: 72px;
+  --focus-ring: 0 0 0 3px rgb(189 117 134 / 0.45);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

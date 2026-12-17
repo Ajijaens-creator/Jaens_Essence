@@ -1,0 +1,113 @@
+/**
+ * ESSENCE AI Copilot — MOCK engine (Batch 1).
+ * Deterministic keyword intents over the local demo dataset.
+ * No model API calls, no network, no secrets, no writes. Sensitive actions only ever
+ * produce a draft that "requires human approval" and cannot be executed in this prototype.
+ */
+import { PRODUCTS, BUNDLES, bundleValue } from '../data/catalog.js';
+import { TIERS, findTier, partnerPrice } from '../data/partners.js';
+import { REVENUE_TARGET_2027, MONTHLY_PLAN_MILLIONS, MONTHS, COST_ASSUMPTIONS, costOf } from '../data/plan.js';
+import { money, moneyShort, pct } from '../data/format.js';
+
+const has = (q, words) => words.some((w) => q.includes(w));
+
+const INTENTS = [
+  { id: 'payment', words: ['payout', 'bayar', 'payment', 'transfer', 'refund', 'cairkan', 'withdraw', 'tarik'] },
+  { id: 'order', words: ['order', 'pesan', 'checkout', 'beli', 'buy', 'purchase', 'restock', 'po '] },
+  { id: 'bundle', words: ['bundle', 'ritual', 'paket', 'bom'] },
+  { id: 'tier', words: ['tier', 'partner', 'diskon', 'discount', 'komisi', 'commission', 'distributor', 'agen', 'agent', 'reseller', 'dropship', 'margin'] },
+  { id: 'stock', words: ['stok', 'stock', 'inventory', 'inventori', 'gudang', 'warehouse'] },
+  { id: 'cost', words: ['biaya', 'cost', 'overhead', 'expense', 'profit', 'laba'] },
+  { id: 'sales', words: ['sales', 'penjualan', 'jual', 'omzet', 'revenue', 'target', 'pendapatan', 'forecast'] },
+  { id: 'price', words: ['harga', 'price', 'produk', 'product', 'catalog', 'katalog', 'sku', 'lotion', 'scrub', 'mist', 'wash', 'shampoo', 'conditioner'] },
+  { id: 'help', words: ['help', 'bantu', 'bisa apa', 'what can', 'hello', 'halo', 'hai', 'hi '] },
+];
+
+export function detectIntent(query) {
+  const q = ` ${String(query).toLowerCase()} `;
+  return INTENTS.find((i) => has(q, i.words))?.id ?? 'fallback';
+}
+
+/**
+ * @param {string} query
+ * @param {{ portal?: {id:string,name:string,tier?:string}, module?: {name:string} }} ctx
+ * @returns {{ intent: string, text: string, approval?: { title: string, rows: [string,string][], note: string } }}
+ */
+export function respond(query, ctx = {}) {
+  const intent = detectIntent(query);
+  const portal = ctx.portal;
+  const tier = portal?.tier ? findTier(portal.tier) : null;
+  const where = portal ? `${portal.name}${ctx.module && ctx.module.id !== 'overview' ? ` › ${ctx.module.name}` : ''}` : 'ESSENCE';
+
+  switch (intent) {
+    case 'sales': {
+      const q1 = MONTHLY_PLAN_MILLIONS.slice(0, 3).reduce((a, b) => a + b, 0);
+      const peak = Math.max(...MONTHLY_PLAN_MILLIONS);
+      return { intent, text: `2027 Your Love Scent net revenue target is ${moneyShort(REVENUE_TARGET_2027)} (testing scenario).\n• Q1 plan: Rp${q1} jt\n• Peak month: ${MONTHS[MONTHLY_PLAN_MILLIONS.indexOf(peak)]} at Rp${peak} jt\nThis is a planning assumption, not actual sales — no sales data is connected in Batch 1.` };
+    }
+    case 'cost': {
+      const lines = COST_ASSUMPTIONS.map((c) => `• ${c.label}: ${pct(c.pct)} ≈ ${moneyShort(costOf(c.pct))}`).join('\n');
+      const total = COST_ASSUMPTIONS.reduce((s, c) => s + c.pct, 0);
+      return { intent, text: `Planning cost assumptions on the Rp2 M target:\n${lines}\nTotal ${pct(total)} of net revenue. These are assumptions, not verified financial actuals.` };
+    }
+    case 'stock':
+      return { intent, text: `9 SKUs are configured (6 singles, 3 rituals). Stock levels you see in ${where} are simulated samples — real inventory is not connected yet, so I can't confirm actual quantities.` };
+    case 'price': {
+      const list = PRODUCTS.map((p) => {
+        if (!tier) return `• ${p.name}: ${money(p.price)}`;
+        const { price, earn } = partnerPrice(p.price, tier);
+        return tier.kind === 'commission' ? `• ${p.name}: ${money(p.price)} → commission ${money(earn)}` : `• ${p.name}: ${money(p.price)} → your price ${money(price)}`;
+      }).join('\n');
+      return { intent, text: `${tier ? `${tier.name} view (${tier.kind === 'commission' ? `${pct(tier.rate)} commission` : `${pct(tier.rate)} discount`}):` : 'Retail planning prices:'}\n${list}\nPrices are planning inputs, not an approved launch price list.` };
+    }
+    case 'bundle': {
+      const list = BUNDLES.map((b) => { const v = bundleValue(b); return `• ${b.name} (${b.size}): ${money(b.price)} — saves ${money(v.saving)} vs. separate`; }).join('\n');
+      return { intent, text: `Ritual bundles:\n${list}\nBundle composition is a demo assumption pending Owner confirmation.` };
+    }
+    case 'tier': {
+      const relevant = tier ? TIERS.filter((t) => t.portal === tier.portal) : TIERS;
+      const list = relevant.map((t) => `• ${t.name}: ${t.kind === 'commission' ? `${pct(t.rate)} commission, no minimum` : `${pct(t.rate)} discount, min ${moneyShort(t.minPurchase)}`}${t.proposed ? ' (proposed)' : ''}`).join('\n');
+      return { intent, text: `Partner tiers${tier ? ` for ${portal.name}` : ''}:\n${list}\nInitial purchase can be cumulative within 30 days; tiers are evaluated quarterly. Wholesale discounts and dropship commissions never stack on one transaction. Rates are planning inputs pending Owner approval.` };
+    }
+    case 'order': {
+      const item = BUNDLES[0];
+      const unit = tier && tier.kind === 'discount' ? partnerPrice(item.price, tier).price : item.price;
+      return {
+        intent,
+        text: `I've prepared a draft order for review. Nothing has been created — in ESSENCE, actions that create records need human approval, and this demo cannot execute them.`,
+        approval: {
+          title: 'Draft order · requires approval',
+          rows: [['Item', `${item.name} × 1`], ['Price basis', tier ? tier.name : 'Retail'], ['Total', money(unit)], ['Status', 'Not submitted (demo)']],
+          note: 'Approve is disabled in Batch 1: no order, stock or payment record will be written.',
+        },
+      };
+    }
+    case 'payment':
+      return {
+        intent,
+        text: `Payments, payouts and refunds are sensitive actions. ESSENCE AI will never move money on its own — every such action needs explicit human approval, and in this Batch 1 demo they are disabled entirely.`,
+        approval: {
+          title: 'Sensitive action · blocked in demo',
+          rows: [['Requested', 'Financial transaction'], ['Policy', 'Human approval required'], ['Status', 'Not executed']],
+          note: 'No payment provider, wallet or bank is connected.',
+        },
+      };
+    case 'help':
+      return { intent, text: `Hi! I'm the ESSENCE AI Copilot preview for ${where}. Try asking about:\n• the 2027 sales plan\n• product prices or ritual bundles\n• partner tiers & commission\n• stock, or drafting an order\nAll answers come from local demo data.` };
+    default:
+      return { intent: 'fallback', text: `I can't answer that yet. In Batch 1 I'm a scripted preview without an AI model, tools or access to operational data. Try "sales plan", "partner tiers", "bundle prices" or "create order".` };
+  }
+}
+
+export function suggestions(portalId) {
+  const common = ['Show 2027 sales plan', 'Bundle prices'];
+  const byPortal = {
+    management: ['Planning cost assumptions', 'Partner tiers'],
+    operations: ['Check stock', 'Create purchase order'],
+    distributor: ['My wholesale prices', 'Tier requirements'],
+    agent: ['My partner prices', 'Create order'],
+    dropship: ['My commission per product', 'Request payout'],
+    commerce: ['Product prices', 'Create order'],
+  };
+  return [...(byPortal[portalId] ?? []), ...common];
+}
