@@ -92,13 +92,12 @@ function renderChrome() {
     const sub = here && m.pages ? `<ul class="nav-sub" aria-label="${esc(m.name)} pages">${m.pages.map((pg) => `<li><a class="nav-sublink" href="${hrefFor(portal.id, m.id, pg.id)}"${page?.id === pg.id ? ' aria-current="page"' : ''}>${esc(pg.name)}</a></li>`).join('')}</ul>` : '';
     return `<li><a class="nav-link" href="${m.pages ? hrefFor(portal.id, m.id, m.pages[0].id) : href}"${current}${m.pages ? ` aria-expanded="${here}"` : ''}>${icon(m.icon)}<span>${esc(m.name)}</span></a>${sub}</li>`;
   };
-  // Optional `group` on modules renders a heading before the first module of each group.
-  let group;
-  el.nav.innerHTML = modulesFor(portal, role).map((m) => {
-    const head = m.group && m.group !== group ? `<li class="nav-label nav-label--group">${esc(m.group)}</li>` : '';
-    group = m.group;
-    return head + link(m);
-  }).join('');
+  // Optional grouped sub-navigation: ungrouped modules first, then one labelled list per `group`.
+  const mods = modulesFor(portal, role);
+  const groups = [];
+  for (const m of mods) if (m.group && !groups.includes(m.group)) groups.push(m.group);
+  el.nav.innerHTML = mods.filter((m) => !m.group).map(link).join('')
+    + groups.map((g, i) => `<li class="nav-group"><div class="nav-label" id="nav-g${i}">${esc(g)}</div><ul class="nav-list" aria-labelledby="nav-g${i}">${mods.filter((m) => m.group === g).map(link).join('')}</ul></li>`).join('');
   el.navSystem.innerHTML = Object.values(SYSTEM_PAGES).map(link).join('');
   el.chip.innerHTML = `<span class="portal-chip__icon">${icon(portal.icon)}</span><div><div class="portal-chip__label">${esc(portal.name)} portal</div><div class="portal-chip__name">${esc(role.name)}</div></div>`;
   el.select.value = portal.id;

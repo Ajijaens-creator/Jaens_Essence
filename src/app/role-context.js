@@ -30,7 +30,8 @@ export function setRole(portalId, roleId) {
 export function modulesFor(portal, role) {
   if (!role) return portal.modules;
   return role.modules.map((ref) => {
-    const mod = typeof ref === 'string' ? findModule(portal, ref) : ref;
+    const base = typeof ref === 'string' ? findModule(portal, ref) : ref.ref ? findModule(portal, ref.ref) : ref;
+    const mod = base && ref.ref ? { ...base, id: ref.id, name: ref.name } : base;
     if (!mod) return null;
     if (mod.kind === 'catalog' && mod.price !== 'retail' && role.tier) return { ...mod, price: role.tier };
     return mod;

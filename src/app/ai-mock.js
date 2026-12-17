@@ -8,7 +8,9 @@ import { PRODUCTS, BUNDLES, bundleValue } from '../data/catalog.js';
 import { TIERS, findTier, partnerPrice } from '../data/partners.js';
 import { REVENUE_TARGET_2027, MONTHLY_PLAN_MILLIONS, MONTHS, COST_ASSUMPTIONS, costOf } from '../data/plan.js';
 import { money, moneyShort, pct } from '../data/format.js';
-import { salesRespond } from '../modules/sales/ai.js';
+import { LOTS, ORDERS, OPS_BUNDLES, OPS_SINGLES, RECEIPTS } from '../data/operations.js';
+import { bundleCost, explodeOrder, expiryBand, fefo, receiptVariance, reorderSuggestions, unitHpp } from '../data/operations-calc.js';
+import { salesRespond, salesSuggestions } from '../modules/sales/ai.js';
 import { respondIntelligence, WORKSPACE_SUGGESTIONS } from '../modules/intelligence/ai.js';
 import { respondPlatform, PLATFORM_SUGGESTIONS } from '../modules/platform/ai.js';
 import { APPROVERS, RESOURCES, SCOPES } from '../data/roles.js';
@@ -22,6 +24,12 @@ const INTENTS = [
   { id: 'work', words: ['task', 'tugas', 'pick list', 'late', 'shift', 'queue', 'antrian'] },
   { id: 'integration', words: ['integration', 'integrasi', 'connector', ' api'] },
   { id: 'payment', words: ['payout', 'bayar', 'payment', 'transfer', 'refund', 'cairkan', 'withdraw', 'tarik'] },
+  // Batch 2 operations intents (placed before `order` so "reorder" is not read as a new order)
+  { id: 'reorder', words: ['reorder', 'low stock', 'stok menipis', 'restock suggestion', 'stok rendah'] },
+  { id: 'expiry', words: ['expir', 'kedaluwarsa', 'fefo', ' lot ', ' lots', 'batch '] },
+  { id: 'hpp', words: ['hpp', 'cogs', 'harga pokok'] },
+  { id: 'receiving', words: ['receiv', 'penerimaan', ' qc', 'quality', 'invoice', 'faktur', 'match'] },
+  { id: 'fulfil', words: ['fulfil', 'pick', 'pack', 'kirim', 'ship', 'resi', 'return', 'retur', 'track'] },
   { id: 'order', words: ['order', 'pesan', 'checkout', 'beli', 'buy', 'purchase', 'restock', 'po '] },
   { id: 'bundle', words: ['bundle', 'ritual', 'paket', 'bom'] },
   { id: 'tier', words: ['tier', 'partner', 'diskon', 'discount', 'komisi', 'commission', 'distributor', 'agen', 'agent', 'reseller', 'dropship', 'margin'] },
@@ -129,6 +137,38 @@ export function respond(query, ctx = {}) {
           note: 'No payment provider, wallet or bank is connected.',
         },
       };
+    case 'reorder': {
+      const r = reorderSuggestions();
+      const list = r.map((x) => `• ${x.name}: ${x.available} available (reorder point ${x.reorderPoint}) → suggest ${x.qty} units ≈ ${money(x.cost)}`).join('\n');
+      return {
+        intent,
+        text: `Reorder suggestions from the demo stock (rule: order up to 2 × reorder point, rounded to 10):\n${list}\nThe quantities come from a deterministic rule; I only explain them. A purchase order needs human approval.`,
+        approval: {
+          title: 'Draft PO · requires approval',
+          rows: [['Supplier', 'Maklon Partner A (demo)'], ['Lines', String(r.length)], ['Total', money(r.reduce((a, x) => a + x.cost, 0))], ['Status', 'Not submitted (demo)']],
+          note: 'Approve is disabled in this demo: no purchase order is created or sent.',
+        },
+      };
+    }
+    case 'expiry': {
+      const soon = fefo(LOTS).filter((l) => expiryBand(l.expiry) !== 'ok');
+      const list = soon.map((l) => `• ${OPS_SINGLES.find((p) => p.sku === l.sku)?.name} ${l.lot}: expires ${l.expiry} (${l.onHand} on hand)`).join('\n') || '• No lots expire within 180 days.';
+      return { intent, text: `Lots expiring within 180 days (demo data, FEFO order):\n${list}\nPick these first. Write-offs or promotions need approval.` };
+    }
+    case 'hpp': {
+      const singles = OPS_SINGLES.slice(0, 3).map((p) => `• ${p.name}: ${money(p.baseHpp)} + box Rp3.000 = ${money(unitHpp(p))}`).join('\n');
+      const bundles = OPS_BUNDLES.map((b) => { const c = bundleCost(b); return `• ${b.name}: components ${money(c.components)} + gift box ${money(c.giftBox)} = ${money(c.total)} (margin ${pct(c.ratio)})`; }).join('\n');
+      return { intent, text: `HPP rule (NB-JE-OS-B2-001): single = base HPP + one individual box; bundle = components with their boxes + ONE gift box.\n${singles}\n${bundles}\nPlanning figures from the demo dataset, not verified costs.` };
+    }
+    case 'receiving': {
+      const v = receiptVariance(RECEIPTS[0]).filter((l) => l.variance !== 0);
+      return { intent, text: `Three-way match (demo): PO-DEMO-001 ↔ RCV-DEMO-001 ↔ supplier invoice.\n${v.map((l) => `• ${OPS_SINGLES.find((p) => p.sku === l.sku)?.name}: ordered ${l.ordered}, received ${l.received} (${l.variance})`).join('\n')}\nSuggestion: keep the PO open for the balance and hold that part of the invoice. QC is still pending. Nothing is posted in this preview.` };
+    }
+    case 'fulfil': {
+      const paid = ORDERS.filter((o) => o.payment === 'Paid');
+      const units = paid.reduce((a, o) => a + explodeOrder(o).units, 0);
+      return { intent, text: `Fulfilment snapshot (sample orders): ${paid.length} paid, ${ORDERS.length - paid.length} on hold for payment, ${units} units to pick after exploding bundles. ${ORDERS.filter((o) => o.stage === 'Ready to ship').length} ready for courier handover; 1 return awaits approval.\nStage changes and shipments need a human; no courier is connected in this demo.` };
+    }
     case 'help':
       return { intent, text: `Hi! I'm the ESSENCE AI Copilot preview for ${where}${role ? `, working as ${role.name}` : ''}. Try asking about:\n• the 2027 sales plan\n• product prices or ritual bundles\n• partner tiers & commission\n• stock, or drafting an order\nAll answers come from local demo data.` };
     default:
@@ -136,14 +176,31 @@ export function respond(query, ctx = {}) {
   }
 }
 
+/** Context chips: portal-level, refined per module for the Operations portal (Batch 2), or per role (role demo). */
 export function suggestions(portalId, moduleId, role) {
   if (portalId === 'management' && PLATFORM_SUGGESTIONS[moduleId]) return PLATFORM_SUGGESTIONS[moduleId];
   if (portalId === 'management' && WORKSPACE_SUGGESTIONS[moduleId]) return [...WORKSPACE_SUGGESTIONS[moduleId], 'Show 2027 sales plan'];
-  if (role?.ai?.length) return role.ai;
   const common = ['Show 2027 sales plan', 'Bundle prices'];
+  const opsByModule = {
+    products: ['Which SKUs need attention?', 'Explain HPP and margin'],
+    bundling: ['Explain bundle HPP and BOM', 'Which component limits bundle availability?'],
+    pricing: ['Explain margin per channel', 'Explain bundle HPP and margin'],
+    inventory: ['Which SKUs should I reorder?', 'Which lots expire soon?'],
+    purchasing: ['Draft a purchase order for low stock', 'Match PO-DEMO-001 with its receipt'],
+    receiving: ['Match PO-DEMO-001 with its receipt', 'Extract the supplier invoice'],
+    fulfillment: ['Summarise today’s fulfilment', 'Create pick list'],
+    shipping: ['Track my shipments', 'Summarise returns'],
+    copilot: ['Summarise today’s fulfilment', 'Which SKUs should I reorder?'],
+  };
+  if (portalId === 'operations' && opsByModule[moduleId]) return [...opsByModule[moduleId], 'Check stock', 'Bundle prices'];
+  // Role demo: the role dashboard (and role-only screens) use the role's own prompts.
+  if (role?.ai?.length && (!moduleId || moduleId === 'overview')) return role.ai;
+  const salesChips = salesSuggestions(portalId, moduleId); // Batch 3 sales portals
+  if (salesChips) return [...new Set([...salesChips, 'Explain partner margin'])].slice(0, 3).concat(['Bundle prices']);
+  if (role?.ai?.length) return role.ai;
   const byPortal = {
     management: ['Planning cost assumptions', 'Partner tiers'],
-    operations: ['Check stock', 'Create purchase order'],
+    operations: ['Which SKUs should I reorder?', 'Summarise today’s fulfilment'],
     distributor: ['My wholesale prices', 'Tier requirements'],
     agent: ['My partner prices', 'Create order'],
     dropship: ['My commission per product', 'Request payout'],

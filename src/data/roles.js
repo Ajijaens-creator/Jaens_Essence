@@ -21,8 +21,9 @@
  * @property {Action[]} approval     Subset of `actions` that only creates a request for someone else to approve.
  * @property {Scope}    scope        Which records the role may see/act on.
  *
- * @typedef {string | {id:string,name:string,icon:string,kind:string,[k:string]:any}} ModuleRef
- *   A string reuses a module of the portal (data/portals.js); an object defines a role workspace.
+ * @typedef {string | {ref:string,id:string,name:string} | {id:string,name:string,icon:string,kind:string,[k:string]:any}} ModuleRef
+ *   A string reuses a module of the portal (data/portals.js); `{ ref, id, name }` reuses one under another
+ *   id (e.g. Batch 2's operations overview next to the role dashboard); any other object is a role workspace.
  *
  * @typedef {object} QuickAction
  * @property {string} label
@@ -163,7 +164,7 @@ export const ROLES = [
   {
     id: 'operations-manager', portal: 'operations', name: 'Operations Manager', scope: 'hq', density: 'desktop',
     summary: 'Product master, bundling, procurement, inventory control, fulfilment and quality across all warehouses.',
-    modules: ['overview', 'products', 'bundling', 'purchasing', 'inventory', 'fulfillment', 'shipping'],
+    modules: ['overview', { ref: 'overview', id: 'ops-dashboard', name: 'Operations Dashboard' }, 'products', 'bundling', 'pricing', 'purchasing', 'receiving', 'inventory', 'fulfillment', 'shipping', 'copilot'],
     metrics: [
       { label: 'Product master', value: '9 SKU', note: '6 singles · 3 rituals' },
       { label: 'POs awaiting approval', value: '2', note: 'Sample' },
@@ -178,7 +179,7 @@ export const ROLES = [
   {
     id: 'warehouse-supervisor', portal: 'operations', name: 'Warehouse Supervisor', scope: 'warehouse', density: 'desktop',
     summary: 'Receiving, stock by location, stock opname, picking & packing and dispatch for the assigned warehouse.',
-    modules: ['overview', w('receiving', 'Receiving', 'clipboard', 'receiving', 'purchasing'), 'inventory', w('opname', 'Stock Opname', 'check', 'opname', 'inventory'), w('picking', 'Picking & Packing', 'package', 'picking', 'fulfillment'), w('dispatch', 'Dispatch', 'truck', 'dispatch', 'fulfillment'), w('exceptions', 'Stock Exceptions', 'info', 'exceptions', 'inventory')],
+    modules: ['overview', 'receiving', 'inventory', w('opname', 'Stock Opname', 'check', 'opname', 'inventory'), w('picking', 'Picking & Packing', 'package', 'picking', 'fulfillment'), w('dispatch', 'Dispatch', 'truck', 'dispatch', 'fulfillment'), w('exceptions', 'Stock Exceptions', 'info', 'exceptions', 'inventory')],
     metrics: [
       { label: 'Inbound today', value: '3', note: 'Sample receipts' },
       { label: 'Pick lists open', value: '7', note: 'Sample' },
