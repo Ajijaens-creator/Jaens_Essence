@@ -9,7 +9,10 @@ export function buildIndex() {
   for (const p of PORTALS) {
     items.push({ group: 'Portals', title: `${p.name} portal`, meta: p.role, href: `#/${p.id}/overview`, icon: p.icon, keywords: `${p.name} ${p.role} portal` });
     for (const m of p.modules.slice(1)) {
-      items.push({ group: 'Modules', title: m.name, meta: p.name, href: `#/${p.id}/${m.id}`, icon: m.icon, keywords: `${m.name} ${p.name}` });
+      items.push({ group: 'Modules', title: m.name, meta: p.name, href: `#/${p.id}/${m.id}${m.pages ? `/${m.pages[0].id}` : ''}`, icon: m.icon, keywords: `${m.name} ${p.name}` });
+      for (const pg of m.pages?.slice(1) ?? []) {
+        items.push({ group: 'Modules', title: pg.name, meta: `${p.name} › ${m.name}`, href: `#/${p.id}/${m.id}/${pg.id}`, icon: pg.icon, keywords: `${pg.name} ${m.name} ${m.feature ?? ''}` });
+      }
     }
   }
   for (const pr of PRODUCTS) {

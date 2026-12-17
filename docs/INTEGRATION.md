@@ -19,7 +19,9 @@ m('inventory', 'Inventory & Warehouse', 'warehouse', 'records', { dataset: 'stoc
 The route is `#/<portalId>/<moduleId>`, for example `#/operations/inventory`. `settings` and
 `permissions` are system pages that are available under every portal.
 
-**Grouped sub-navigation:** Batch 1 renders a flat list. To group modules (for example Batch 4's four
+**Grouped sub-navigation (implemented in Batch 4):** a module may set `group` (sidebar heading) and `pages`
+(sub-pages at `#/<portal>/<module>/<page>`, resolved by `parseHash` and passed to the view as `page`).
+See `docs/BATCH4.md`. Original note: Batch 1 renders a flat list. To group modules (for example Batch 4's four
 Management workspaces), add an optional `group: 'Finance'` field to modules and update `renderChrome()`
 in `src/main.js` to render one `nav-label` heading per group. That is a small, contained edit. If a
 module needs sub-pages, use a third hash segment (`#/management/finance/coa`) and extend `parseHash`

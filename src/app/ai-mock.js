@@ -11,6 +11,7 @@ import { money, moneyShort, pct } from '../data/format.js';
 import { LOTS, ORDERS, OPS_BUNDLES, OPS_SINGLES, RECEIPTS } from '../data/operations.js';
 import { bundleCost, explodeOrder, expiryBand, fefo, receiptVariance, reorderSuggestions, unitHpp } from '../data/operations-calc.js';
 import { salesRespond, salesSuggestions } from '../modules/sales/ai.js';
+import { respondIntelligence, WORKSPACE_SUGGESTIONS } from '../modules/intelligence/ai.js';
 
 const has = (q, words) => words.some((w) => q.includes(w));
 
@@ -46,6 +47,9 @@ export function respond(query, ctx = {}) {
   const sales = salesRespond(query, ctx); // Batch 3 contextual intents (sales portals only)
   if (sales) return sales;
   const intent = detectIntent(query);
+  const inManagement = !ctx.portal || ctx.portal.id === 'management';
+  const b4 = !inManagement || intent === 'payment' || intent === 'order' ? null : respondIntelligence(query, ctx);
+  if (b4) return b4;
   const portal = ctx.portal;
   const tier = portal?.tier ? findTier(portal.tier) : null;
   const where = portal ? `${portal.name}${ctx.module && ctx.module.id !== 'overview' ? ` › ${ctx.module.name}` : ''}` : 'ESSENCE';
@@ -144,6 +148,7 @@ export function respond(query, ctx = {}) {
 
 /** Context chips: portal-level, refined per module for the Operations portal (Batch 2). */
 export function suggestions(portalId, moduleId) {
+  if (portalId === 'management' && WORKSPACE_SUGGESTIONS[moduleId]) return [...WORKSPACE_SUGGESTIONS[moduleId], 'Show 2027 sales plan'];
   const common = ['Show 2027 sales plan', 'Bundle prices'];
   const opsByModule = {
     products: ['Which SKUs need attention?', 'Explain HPP and margin'],

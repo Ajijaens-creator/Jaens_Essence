@@ -14,7 +14,11 @@
  *
  * Optional `group` renders grouped sidebar sub-navigation (modules without a group come first).
  */
+import { WORKSPACES, WORKSPACE_GROUP } from '../modules/intelligence/workspaces.js';
+
 const m = (id, name, icon, kind, opts = {}) => ({ id, name, icon, kind, ...opts });
+/** Batch 4 workspace: a grouped Management module with its own sub-pages (#/management/<id>/<page>). */
+const ws = (id) => m(id, WORKSPACES[id].name, WORKSPACES[id].icon, 'workspace', { group: WORKSPACE_GROUP, feature: WORKSPACES[id].feature, pages: WORKSPACES[id].pages });
 
 export const PORTALS = [
   {
@@ -30,9 +34,11 @@ export const PORTALS = [
       m('overview', 'Overview', 'grid', 'overview'),
       m('revenue', 'Revenue & Profit', 'chart', 'revenue'),
       m('partners', 'Partner Performance', 'users', 'tiers'),
-      m('finance', 'Finance & COA', 'ledger', 'records', { dataset: 'ledger' }),
-      m('marketing', 'Marketing Analytics', 'trend', 'records', { dataset: 'marketing' }),
-      m('reports', 'Reports & Forecast', 'file', 'records', { dataset: 'reports' }),
+      // Batch 4 (F10–F13) replaces the Batch 1 Finance / Marketing / Reports demo shells.
+      ws('finance'),
+      ws('crm'),
+      ws('marketing'),
+      ws('executive'),
     ],
   },
   {
