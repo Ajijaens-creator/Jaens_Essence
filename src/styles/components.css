@@ -191,7 +191,7 @@ kbd { font-family: var(--font-ui); font-size: 0.6875rem; border: 1px solid var(-
 .perm { text-align: center !important; }
 .perm-yes { color: var(--c-success); font-weight: 700; }
 .perm-view { color: var(--c-gold-text); }
-.perm-no { color: #b9a9ad; }
+.perm-no { color: var(--c-subtle); }
 
 /* Toast */
 .toast-region { position: fixed; bottom: var(--s-5); left: 50%; transform: translateX(-50%); z-index: 70; display: grid; gap: var(--s-2); width: min(420px, calc(100% - 32px)); pointer-events: none; }

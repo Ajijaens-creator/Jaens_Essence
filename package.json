@@ -11,13 +11,15 @@
     "lint": "eslint .",
     "test": "node --test tests/unit/*.test.js",
     "test:e2e": "playwright test",
-    "screenshots": "SCREENSHOTS=1 playwright test tests/e2e/screenshots"
+    "screenshots": "SCREENSHOTS=1 playwright test tests/e2e/screenshots tests/e2e/role-screenshots.spec.js",
+    "docs:roles": "node scripts/role-matrix.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/playfair-display": "^5.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
     "eslint": "^10.17.0",

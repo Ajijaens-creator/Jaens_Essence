@@ -6,7 +6,11 @@ import '@fontsource/playfair-display/400.css';
 import '@fontsource/playfair-display/500.css';
 import './styles/index.css';
 
-import { PORTALS } from './data/portals.js';
+import { PORTALS, findModule } from './data/portals.js';
+import { assignedRoles } from './data/roles.js';
+import { getRole, setRole, findRoleModule, modulesFor, rolesWithModule } from './app/role-context.js';
+import { draftHtml, mountDraft, detailHtml } from './app/role-actions.js';
+import { accessDenied } from './views/workspace.js';
 import { NOTIFICATIONS } from './data/notifications.js';
 import { parseHash, hrefFor, SYSTEM_PAGES } from './app/router.js';
 import { respond, suggestions } from './app/ai-mock.js';
@@ -19,7 +23,7 @@ import { toast } from './ui/toast.js';
 import { renderView } from './views/registry.js';
 import { notFound } from './views/system.js';
 
-const state = { portal: null, module: null, firstRender: true, notifications: NOTIFICATIONS.map((n) => ({ ...n })) };
+const state = { portal: null, module: null, role: null, firstRender: true, notifications: NOTIFICATIONS.map((n) => ({ ...n })) };
 
 const app = $('#app');
 app.innerHTML = shellTemplate();
@@ -27,25 +31,48 @@ app.removeAttribute('aria-busy');
 
 const el = {
   shell: $('#shell'), sidebar: $('#sidebar'), backdrop: $('#sidebar-backdrop'), main: $('#main'), mainwrap: $('#mainwrap'),
+  roleSelect: $('#role-select'), roleSelectSide: $('#role-select-side'),
   nav: $('#nav'), navSystem: $('#nav-system'), chip: $('#portal-chip'), crumb: $('#breadcrumb'), select: $('#portal-select'),
   menuBtn: $('#menu-btn'), dialog: $('#dialog'), search: $('#search'), notifs: $('#notifs'), ai: $('#ai'),
 };
 const desktop = window.matchMedia('(min-width: 1024px)');
 
 /* ---------------- Routing ---------------- */
+const roleParam = () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('role');
+const pickRole = (portal) => (roleParam() ? setRole(portal.id, roleParam()) : getRole(portal.id));
+
+/**
+ * Role-aware module lookup: the active role's menu first. A module that exists in the portal (or
+ * in another role's menu) but not in this role's menu resolves to a permission-state placeholder.
+ */
+function resolveModule(portal, id) {
+  const role = pickRole(portal);
+  const own = findRoleModule(portal, role, id);
+  if (own) return own;
+  const other = findModule(portal, id) ?? rolesWithModule(portal, id).map((r) => findRoleModule(portal, r, id))[0];
+  return other ? { id, name: other.name, icon: other.icon, kind: 'denied', denied: true } : null;
+}
+
 function route() {
-  const r = parseHash(location.hash);
+  const r = parseHash(location.hash, resolveModule);
   if (r.redirect) { history.replaceState(null, '', hrefFor(r.portal.id, r.module.id, r.page?.id)); }
   state.portal = r.portal;
-  state.module = r.module;
+  state.role = pickRole(r.portal);
+  // A redirect to the portal root lands on the active role's dashboard (its first module).
+  state.module = r.redirect && !r.page ? modulesFor(r.portal, state.role)[0] : r.module;
   state.page = r.page ?? null;
   closeAll({ restoreFocus: false });
   renderChrome();
 
   if (r.notFound) {
     el.main.innerHTML = notFound({ portal: r.portal, slug: r.notFound });
+  } else if (state.module.denied) {
+    const alternatives = rolesWithModule(r.portal, state.module.id).filter((x) => x !== state.role);
+    el.main.innerHTML = accessDenied({ portal: r.portal, role: state.role, name: state.module.name, alternatives });
   } else {
-    const { html, mount } = renderView({ portal: r.portal, module: r.module, page: r.page });
+    // Partner roles see their own tier everywhere (Batch 3 partner views read portal.tier).
+    const viewPortal = state.role?.tier ? { ...r.portal, tier: state.role.tier } : r.portal;
+    const { html, mount } = renderView({ portal: viewPortal, module: state.module, page: state.page, role: state.role });
     el.main.innerHTML = html;
     mount?.(el.main);
   }
@@ -56,7 +83,7 @@ function route() {
 }
 
 function renderChrome() {
-  const { portal, module, page } = state;
+  const { portal, module, page, role } = state;
   const link = (m) => {
     const href = hrefFor(portal.id, m.id);
     const here = module?.id === m.id;
@@ -66,15 +93,18 @@ function renderChrome() {
     return `<li><a class="nav-link" href="${m.pages ? hrefFor(portal.id, m.id, m.pages[0].id) : href}"${current}${m.pages ? ` aria-expanded="${here}"` : ''}>${icon(m.icon)}<span>${esc(m.name)}</span></a>${sub}</li>`;
   };
   // Optional grouped sub-navigation: ungrouped modules first, then one labelled list per `group`.
+  const mods = modulesFor(portal, role);
   const groups = [];
-  for (const m of portal.modules) if (m.group && !groups.includes(m.group)) groups.push(m.group);
-  el.nav.innerHTML = portal.modules.filter((m) => !m.group).map(link).join('')
-    + groups.map((g, i) => `<li class="nav-group"><div class="nav-label" id="nav-g${i}">${esc(g)}</div><ul class="nav-list" aria-labelledby="nav-g${i}">${portal.modules.filter((m) => m.group === g).map(link).join('')}</ul></li>`).join('');
+  for (const m of mods) if (m.group && !groups.includes(m.group)) groups.push(m.group);
+  el.nav.innerHTML = mods.filter((m) => !m.group).map(link).join('')
+    + groups.map((g, i) => `<li class="nav-group"><div class="nav-label" id="nav-g${i}">${esc(g)}</div><ul class="nav-list" aria-labelledby="nav-g${i}">${mods.filter((m) => m.group === g).map(link).join('')}</ul></li>`).join('');
   el.navSystem.innerHTML = Object.values(SYSTEM_PAGES).map(link).join('');
-  el.chip.innerHTML = `<span class="portal-chip__icon">${icon(portal.icon)}</span><div><div class="portal-chip__label">Portal · ${esc(portal.role)}</div><div class="portal-chip__name">${esc(portal.name)}</div></div>`;
+  el.chip.innerHTML = `<span class="portal-chip__icon">${icon(portal.icon)}</span><div><div class="portal-chip__label">${esc(portal.name)} portal</div><div class="portal-chip__name">${esc(role.name)}</div></div>`;
   el.select.value = portal.id;
+  const roleOpts = assignedRoles(portal.id).map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  for (const sel of [el.roleSelect, el.roleSelectSide]) { sel.innerHTML = roleOpts; sel.value = role.id; sel.disabled = assignedRoles(portal.id).length < 2; }
   $$('a[aria-label="ESSENCE home"]').forEach((a) => (a.href = hrefFor(portal.id)));
-  el.crumb.innerHTML = `<li><a href="${hrefFor(portal.id)}" style="color:inherit;text-decoration:none">ESSENCE</a></li><li>${esc(portal.name)}</li>${module && page ? `<li><a href="${hrefFor(portal.id, module.id, module.pages[0].id)}" style="color:inherit;text-decoration:none">${esc(module.name)}</a></li><li aria-current="page">${esc(page.name)}</li>` : module ? `<li aria-current="page">${esc(module.name)}</li>` : ''}`;
+  el.crumb.innerHTML = `<li><a href="${hrefFor(portal.id)}" style="color:inherit;text-decoration:none">ESSENCE</a></li><li>${esc(portal.name)}</li><li>${esc(role.name)}</li>${module && page ? `<li><a href="${hrefFor(portal.id, module.id, module.pages[0].id)}" style="color:inherit;text-decoration:none">${esc(module.name)}</a></li><li aria-current="page">${esc(page.name)}</li>` : module ? `<li aria-current="page">${esc(module.name)}</li>` : ''}`;
   renderNotifDot();
 }
 
@@ -87,10 +117,31 @@ function openMenu() {
 desktop.addEventListener('change', (e) => { if (e.matches && isOpen(el.sidebar)) closeLayer(el.sidebar, { restoreFocus: false }); });
 
 /* ---------------- Dialog (demo actions) ---------------- */
-function openDialog(title, bodyHtml) {
+function openDialog(title, bodyHtml, focus) {
   $('#dialog-title').textContent = title;
   $('#dialog-body').innerHTML = bodyHtml;
-  openLayer(el.dialog, { inertEls: [el.shell], initialFocus: () => $('.dialog__foot .btn', el.dialog) });
+  openLayer(el.dialog, { inertEls: [el.shell], initialFocus: () => (focus && $(focus, el.dialog)) || $('.dialog__foot .btn', el.dialog) });
+}
+
+/* ---------------- Role demo actions ---------------- */
+function roleDraft(t) {
+  const { html, form } = draftHtml(state.role, t.dataset.resource, t.dataset.act, t.dataset.label);
+  openDialog(t.dataset.label, html, form ? '#role-draft .input, #role-draft .select' : null);
+  if (form) {
+    mountDraft($('#dialog-body'), state.role, (summary) => {
+      $('#dialog-body').innerHTML = summary;
+      $('.dialog__foot .btn', el.dialog).focus();
+      toast('Preview only — nothing was saved or sent.');
+    });
+  }
+}
+function switchRole(portalId, roleId, keepModule) {
+  const role = setRole(portalId, roleId);
+  if (portalId !== state.portal.id || !keepModule) {
+    const href = hrefFor(portalId);
+    if (location.hash === href) route(); else location.hash = href;
+  } else route();
+  toast(`Now previewing as ${role.name} (demo role).`);
 }
 
 function demoAction(name) {
@@ -176,10 +227,10 @@ el.notifs.addEventListener('click', (e) => {
 const chat = $('#chat');
 let greeted = false;
 function openAI(prompt) {
-  $('#ai-context').textContent = `Context: ${state.portal.name}${state.module && state.module.id !== 'overview' ? ` › ${state.module.name}` : ''}${state.page ? ` › ${state.page.name}` : ''} · simulated`;
-  $('#ai-chips').innerHTML = suggestions(state.portal.id, state.module?.id).map((s) => `<button type="button" class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('');
+  $('#ai-context').textContent = `Context: ${state.portal.name}${state.module && state.module.id !== 'overview' ? ` › ${state.module.name}` : ''}${state.page ? ` › ${state.page.name}` : ''} · as ${state.role.name} · simulated`;
+  $('#ai-chips').innerHTML = suggestions(state.portal.id, state.module?.id, state.role).map((s) => `<button type="button" class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join('');
   if (!greeted) {
-    addMsg('ai', respond('hello', { portal: state.portal, module: state.module }).text);
+    addMsg('ai', respond('hello', { portal: state.portal, module: state.module, role: state.role }).text);
     greeted = true;
   }
   openLayer(el.ai, { inertEls: [el.shell], initialFocus: $('#ai-input') });
@@ -211,7 +262,7 @@ function ask(raw) {
   const typing = addMsg('ai', 'Thinking (simulated)…');
   typing.classList.add('msg--typing');
   typing.setAttribute('aria-hidden', 'true');
-  const reply = respond(q, { portal: state.portal, module: state.module, page: state.page });
+  const reply = respond(q, { portal: state.portal, module: state.module, page: state.page, role: state.role });
   setTimeout(() => { typing.remove(); addMsg('ai', reply.text, reply.approval); }, 450);
 }
 $('#ai-form').addEventListener('submit', (e) => {
@@ -236,6 +287,16 @@ document.addEventListener('click', (e) => {
     case 'open-ai': closeAll({ restoreFocus: false }); openAI(t.dataset.prompt); break;
     case 'close-layer': closeLayer(t.closest('.overlay')); break;
     case 'demo': demoAction(t.dataset.demo); break;
+    case 'role-draft': roleDraft(t); break;
+    case 'role-detail': openDialog(`Detail · ${t.getAttribute('aria-label')?.replace(/^View /, '') ?? 'record'}`, detailHtml(state.role, { dataset: t.dataset.dataset, index: t.dataset.index, resource: t.dataset.resource, seedTasks: t.dataset.seed })); break;
+    case 'denied': toast(t.dataset.reason); break;
+    case 'switch-assignment-btn': {
+      setRole(t.dataset.portal, t.dataset.role);
+      const href = hrefFor(t.dataset.portal, 'permissions');
+      if (location.hash === href) route(); else location.hash = href;
+      break;
+    }
+    case 'switch-role': switchRole(state.portal.id, t.dataset.role, t.dataset.keepModule === 'true'); break;
     case 'mark-read':
       state.notifications.forEach((n) => (n.unread = false));
       renderNotifDot();
@@ -248,6 +309,8 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('change', (e) => {
   if (e.target.matches('[data-action="switch-portal"]')) location.hash = hrefFor(e.target.value);
+  if (e.target.matches('select[data-action="switch-role"]')) switchRole(state.portal.id, e.target.value);
+  if (e.target.matches('[data-action="switch-assignment"]')) { const [p, r] = e.target.value.split(':'); switchRole(p, r); }
 });
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('[data-demo-form]');

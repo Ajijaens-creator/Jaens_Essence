@@ -92,3 +92,11 @@ label it DEMO, illustrative or an assumption.
 `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e`. The e2e suite visits **every** route
 on desktop, tablet and mobile, and fails on console errors, a missing `h1` or horizontal overflow. New
 modules are covered automatically.
+
+## 6. Role layer (role-based demo screens)
+
+Routes may carry `?role=<roleId>` (e.g. `#/commerce/shift?role=retail-cashier`); otherwise the active
+role per portal comes from session state. The sidebar is `modulesFor(portal, role)`, not
+`portal.modules`. When a later batch adds a module to a portal, also add its id to the relevant role
+templates in `src/data/roles.js`, otherwise it shows the "not in your menu" permission state for
+those roles. Renderers receive `{ portal, module, role }`. See `docs/ROLE-DEMO.md`.

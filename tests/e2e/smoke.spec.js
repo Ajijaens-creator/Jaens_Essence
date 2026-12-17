@@ -27,7 +27,8 @@ test('every portal and module route renders a heading with no errors or horizont
 test('default route redirects to Management overview; unknown module shows a friendly page', async ({ page }) => {
   await page.goto('./');
   await expect(page).toHaveURL(/#\/management\/overview$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Beautifully intelligent business.');
+  // Batch 5 role demo: the overview is now the default role's dashboard (Owner / CEO).
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Owner / CEO workspace');
   await page.goto('./#/agent/does-not-exist');
   await expect(page.getByText('This page isn’t part of the prototype')).toBeVisible();
   await page.getByRole('link', { name: 'Back to Agent & Seller overview' }).click();
@@ -152,8 +153,9 @@ test('skip link and settings demo form', async ({ page }) => {
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByRole('dialog', { name: 'Save profile' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByLabel('Active role').selectOption('commerce');
+  await page.getByLabel('Active role', { exact: true }).selectOption('commerce:outlet-supervisor');
   await expect(page).toHaveURL(/#\/commerce\/overview$/);
+  await expect(page.locator('#portal-chip')).toContainText('Outlet Supervisor');
 });
 
 test('no element on the overview lacks an accessible name (buttons/links)', async ({ page }) => {
