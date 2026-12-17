@@ -10,6 +10,7 @@ import { REVENUE_TARGET_2027, MONTHLY_PLAN_MILLIONS, MONTHS, COST_ASSUMPTIONS, c
 import { money, moneyShort, pct } from '../data/format.js';
 import { salesRespond } from '../modules/sales/ai.js';
 import { respondIntelligence, WORKSPACE_SUGGESTIONS } from '../modules/intelligence/ai.js';
+import { respondPlatform, PLATFORM_SUGGESTIONS } from '../modules/platform/ai.js';
 
 const has = (q, words) => words.some((w) => q.includes(w));
 
@@ -38,6 +39,8 @@ export function detectIntent(query) {
 export function respond(query, ctx = {}) {
   const sales = salesRespond(query, ctx); // Batch 3 contextual intents (sales portals only)
   if (sales) return sales;
+  const platform = respondPlatform(query, ctx); // Batch 5 (F14–F15) platform workspaces only
+  if (platform) return platform;
   const intent = detectIntent(query);
   const inManagement = !ctx.portal || ctx.portal.id === 'management';
   const b4 = !inManagement || intent === 'payment' || intent === 'order' ? null : respondIntelligence(query, ctx);
@@ -107,6 +110,7 @@ export function respond(query, ctx = {}) {
 }
 
 export function suggestions(portalId, moduleId) {
+  if (portalId === 'management' && PLATFORM_SUGGESTIONS[moduleId]) return PLATFORM_SUGGESTIONS[moduleId];
   if (portalId === 'management' && WORKSPACE_SUGGESTIONS[moduleId]) return [...WORKSPACE_SUGGESTIONS[moduleId], 'Show 2027 sales plan'];
   const common = ['Show 2027 sales plan', 'Bundle prices'];
   const byPortal = {

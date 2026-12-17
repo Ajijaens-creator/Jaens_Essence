@@ -12,9 +12,12 @@
  *   records   – generic demo table from data/demo.js (dataset + ctx)
  */
 import { WORKSPACES, WORKSPACE_GROUP } from '../modules/intelligence/workspaces.js';
+import { PLATFORM_WORKSPACES, PLATFORM_GROUP } from '../modules/platform/workspaces.js';
 
 const m = (id, name, icon, kind, opts = {}) => ({ id, name, icon, kind, ...opts });
 /** Batch 4 workspace: a grouped Management module with its own sub-pages (#/management/<id>/<page>). */
+/** Batch 5 cross-portal platform workspace (F14 / F15), also inside Management. */
+const pw = (id) => m(id, PLATFORM_WORKSPACES[id].name, PLATFORM_WORKSPACES[id].icon, 'platform', { group: PLATFORM_GROUP, feature: PLATFORM_WORKSPACES[id].feature, pages: PLATFORM_WORKSPACES[id].pages });
 const ws = (id) => m(id, WORKSPACES[id].name, WORKSPACES[id].icon, 'workspace', { group: WORKSPACE_GROUP, feature: WORKSPACES[id].feature, pages: WORKSPACES[id].pages });
 
 export const PORTALS = [
@@ -36,6 +39,9 @@ export const PORTALS = [
       ws('crm'),
       ws('marketing'),
       ws('executive'),
+      // Batch 5 (F14–F15): cross-portal platform administration, not a new portal.
+      pw('integration'),
+      pw('launch'),
     ],
   },
   {
