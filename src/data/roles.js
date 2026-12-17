@@ -101,7 +101,7 @@ export const ROLES = [
   {
     id: 'owner-ceo', portal: 'management', name: 'Owner / CEO', scope: 'hq', density: 'desktop',
     summary: 'Whole-business view: plan, partners, approvals and reports. Final approver for money, prices and access.',
-    modules: ['overview', 'revenue', 'partners', w('approvals', 'Approvals', 'check', 'approvals', 'payouts', { newLabel: null }), w('audit', 'Audit Log', 'shield', 'audit', 'audit', { newLabel: null }), 'executive', 'finance', 'crm', 'marketing'],
+    modules: ['overview', 'revenue', 'partners', w('approvals', 'Approvals', 'check', 'approvals', 'payouts', { newLabel: null }), w('audit', 'Audit Log', 'shield', 'audit', 'audit', { newLabel: null }), 'executive', 'finance', 'crm', 'marketing', 'integration', 'launch'],
     metrics: [
       { label: '2027 net revenue target', value: 'Rp2 M', note: 'Planning scenario' },
       { label: 'Approvals waiting', value: '5', note: 'Sample queue' },
@@ -116,7 +116,7 @@ export const ROLES = [
   {
     id: 'finance-manager', portal: 'management', name: 'Finance Manager', scope: 'hq', density: 'desktop',
     summary: 'Ledger structure, receivables & payables, reconciliation and payout preparation. Payouts still need Owner approval.',
-    modules: ['overview', 'revenue', w('payout-review', 'Payout Preparation', 'wallet', 'payoutReview', 'payouts'), w('finance-approvals', 'PO & Spend Approvals', 'clipboard', 'approvals', 'purchasing', { newLabel: null }), 'finance'],
+    modules: ['overview', 'revenue', w('payout-review', 'Payout Preparation', 'wallet', 'payoutReview', 'payouts'), w('finance-approvals', 'PO & Spend Approvals', 'clipboard', 'approvals', 'purchasing', { newLabel: null }), 'finance', 'launch'],
     metrics: [
       { label: 'Open receivables', value: 'Rp86 jt', note: 'Sample partners' },
       { label: 'Unmatched items', value: '4', note: 'Sample reconciliation' },

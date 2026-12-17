@@ -11,8 +11,8 @@ organisation chart. All data is synthetic; nothing is saved, sent, paid or conne
 - **Role dashboards**: hero, four KPIs, quick actions, a focus panel (plan chart, stock health, partner
   tier pricing or touch POS), access preview, work queue with row details, role menu, contextual AI
   prompts and role tiles.
-- **Role sidebars**: each role sees only its own menu. Existing Batch 1–4 screens (including the
-  Batch 4 F10–F13 workspaces) are reused as-is; role workspaces no batch covers yet (Approvals, Audit
+- **Role sidebars**: each role sees only its own menu. Existing Batch 1–5 screens (including the
+  Batch 4 F10–F13 and Batch 5 F14–F15 workspaces) are reused as-is; role workspaces no batch covers yet (Approvals, Audit
   Log, Payout Preparation, Receiving, Stock Opname, Shift Closing …) use one shared `role-workspace` view with table, search, detail dialog, draft action and
   empty / error / no-access state previews.
 - **Permission state**: opening a screen that is not in the active role's menu shows a "not in your
@@ -56,10 +56,10 @@ a role workspace: add `w(id, name, icon, dataset, resource)` to its `modules` an
 
 | # | Portal | Role | Data scope | Tier | Direct · gated actions | Sidebar menus |
 |---|---|---|---|---|---|---|
-| 1 | Management | Owner / CEO | Head office (all records) | — | 30 · 2 | Overview, Revenue & Profit, Partner Performance, Approvals, Audit Log, Executive Command Center, Finance & Accounting, CRM & Loyalty, Marketing & Campaign |
-| 2 | Management | Finance Manager | Head office (all records) | — | 17 · 2 | Overview, Revenue & Profit, Payout Preparation, PO & Spend Approvals, Finance & Accounting |
+| 1 | Management | Owner / CEO | Head office (all records) | — | 32 · 2 | Overview, Revenue & Profit, Partner Performance, Approvals, Audit Log, Executive Command Center, Finance & Accounting, CRM & Loyalty, Marketing & Campaign, Integration & Automation, QA, UAT & Launch |
+| 2 | Management | Finance Manager | Head office (all records) | — | 18 · 2 | Overview, Revenue & Profit, Payout Preparation, PO & Spend Approvals, Finance & Accounting, QA, UAT & Launch |
 | 3 | Management | Marketing Manager | Head office (all records) | — | 8 · 2 | Overview, Revenue & Profit, Creative Review, Marketing & Campaign, CRM & Loyalty |
-| 4 | Management | System Administrator | Head office (all records) | — | 4 · 4 | Overview, Accounts & Roles, Portal Access, Audit Log, Integration Registry |
+| 4 | Management | System Administrator | Head office (all records) | — | 6 · 5 | Overview, Accounts & Roles, Portal Access, Audit Log, Integration & Automation, QA, UAT & Launch |
 | 5 | Operations | Operations Manager | Head office (all records) | — | 16 · 2 | Overview, Product & SKU Master, Bundling & BOM, Purchase & Receiving, Inventory & Warehouse, Order Fulfillment, Shipping & Returns |
 | 6 | Operations | Warehouse Supervisor | Assigned warehouse | — | 10 · 1 | Overview, Receiving, Inventory & Warehouse, Stock Opname, Picking & Packing, Dispatch, Stock Exceptions |
 | 7 | Operations | Inventory Staff | Assigned warehouse | — | 6 · 1 | My Tasks, Scan & Receive, Stock Movement, Batch & Expiry, Stock Count, Pick List |
@@ -78,25 +78,25 @@ a role workspace: add `w(id, name, icon, dataset, resource)` to its `modules` an
 
 V view · C create · E edit · A approve · X export · `*` = only creates a request that someone else must approve · — = denied (default).
 
-| Role | Plan & KPIs | Finance & ledger | Payouts & refunds | Prices & tiers | Campaigns & links | Accounts & roles | Audit log | Integrations | Products & BOM | Inventory & stock | Purchasing & receiving | Fulfilment, QC & shipping | Partner orders | Customers | Sales orders | Commissions | POS & payments |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Owner / CEO | V E X | V X | V A | V E* A | V A | V C* A | V X | V A | V | V | V A | V | V A | V | V X | V A | V |
-| Finance Manager | V | V C E* X | V C* X | V | — | — | V | — | — | — | V A | — | V | — | V X | V X | V X |
-| Marketing Manager | V | — | — | V | V C* E A | — | — | — | V | — | — | — | — | V X* | V | — | — |
-| System Administrator | — | — | — | — | — | V C* E* | V X | V C* E* | — | — | — | — | — | — | — | — | — |
-| Operations Manager | V | — | — | V | — | — | — | — | V C E* | V C E A | V C* E | V C E A | V | — | V | — | — |
-| Warehouse Supervisor | — | — | — | — | — | — | — | — | V | V C* E A | V E | V C E A | — | — | — | — | — |
-| Inventory Staff | — | — | — | — | — | — | — | — | V | V C* | V E | V E | — | — | — | — | — |
-| QC & Fulfillment Staff | — | — | — | — | — | — | — | — | V | V | — | V C E | — | — | — | — | — |
-| Distributor Utama | — | — | — | V | — | — | — | — | V | V E | — | — | V C* | V C E | V C E X | — | — |
-| Distributor Berkembang | — | — | — | V | — | — | — | — | V | V E | — | — | V C* | V C E | V C E X | — | — |
-| Agen Level 1 | — | — | — | V | — | — | — | — | V | V E | — | — | V C* | V C E | V C E X | — | — |
-| Agen Level 2 | — | — | — | V | — | — | — | — | V | V E | — | — | V C* | V C E | V C E X | — | — |
-| Reseller Stok | — | — | — | V | — | — | — | — | V | V E | — | — | V C* | V C E | V C E | — | — |
-| Dropship Reseller | — | — | V C* | — | V C | — | — | — | V | — | — | — | — | V C | V C | V | — |
-| Retail Cashier | — | — | C* | — | — | — | — | — | V | — | — | — | — | V C | V | — | V C E* |
-| Outlet Supervisor | — | — | V A | — | V | — | — | — | V | V C* | — | — | — | V | V X | — | V C E A |
-| E-Commerce Admin | — | — | — | — | V C* | — | — | — | V E* | V | — | V | — | V | V C E X | — | — |
+| Role | Plan & KPIs | Finance & ledger | Payouts & refunds | Prices & tiers | Campaigns & links | Accounts & roles | Audit log | Integrations & automation | QA, UAT & go-live | Products & BOM | Inventory & stock | Purchasing & receiving | Fulfilment, QC & shipping | Partner orders | Customers | Sales orders | Commissions | POS & payments |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Owner / CEO | V E X | V X | V A | V E* A | V A | V C* A | V X | V A | V A | V | V | V A | V | V A | V | V X | V A | V |
+| Finance Manager | V | V C E* X | V C* X | V | — | — | V | — | V | — | — | V A | — | V | — | V X | V X | V X |
+| Marketing Manager | V | — | — | V | V C* E A | — | — | — | — | V | — | — | — | — | V X* | V | — | — |
+| System Administrator | — | — | — | — | — | V C* E* | V X | V C* E* | V C E* | — | — | — | — | — | — | — | — | — |
+| Operations Manager | V | — | — | V | — | — | — | — | — | V C E* | V C E A | V C* E | V C E A | V | — | V | — | — |
+| Warehouse Supervisor | — | — | — | — | — | — | — | — | — | V | V C* E A | V E | V C E A | — | — | — | — | — |
+| Inventory Staff | — | — | — | — | — | — | — | — | — | V | V C* | V E | V E | — | — | — | — | — |
+| QC & Fulfillment Staff | — | — | — | — | — | — | — | — | — | V | V | — | V C E | — | — | — | — | — |
+| Distributor Utama | — | — | — | V | — | — | — | — | — | V | V E | — | — | V C* | V C E | V C E X | — | — |
+| Distributor Berkembang | — | — | — | V | — | — | — | — | — | V | V E | — | — | V C* | V C E | V C E X | — | — |
+| Agen Level 1 | — | — | — | V | — | — | — | — | — | V | V E | — | — | V C* | V C E | V C E X | — | — |
+| Agen Level 2 | — | — | — | V | — | — | — | — | — | V | V E | — | — | V C* | V C E | V C E X | — | — |
+| Reseller Stok | — | — | — | V | — | — | — | — | — | V | V E | — | — | V C* | V C E | V C E | — | — |
+| Dropship Reseller | — | — | V C* | — | V C | — | — | — | — | V | — | — | — | — | V C | V C | V | — |
+| Retail Cashier | — | — | C* | — | — | — | — | — | — | V | — | — | — | — | V C | V | — | V C E* |
+| Outlet Supervisor | — | — | V A | — | V | — | — | — | — | V | V C* | — | — | — | V | V X | — | V C E A |
+| E-Commerce Admin | — | — | — | — | V C* | — | — | — | — | V E* | V | — | V | — | V | V C E X | — | — |
 
 ## Approval routing (proposed)
 
@@ -108,7 +108,8 @@ V view · C create · E edit · A approve · X export · `*` = only creates a re
 | Prices & tiers | Owner / CEO |
 | Campaigns & links | Marketing Manager |
 | Accounts & roles | Owner / CEO |
-| Integrations | Owner / CEO |
+| Integrations & automation | Owner / CEO |
+| QA, UAT & go-live | Owner / CEO (go-live sign-off) |
 | Products & BOM | Operations Manager |
 | Inventory & stock | Warehouse Supervisor |
 | Purchasing & receiving | Finance Manager |

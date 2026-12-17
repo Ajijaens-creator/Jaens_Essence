@@ -150,3 +150,13 @@ test('role matrix helpers', () => {
   assert.ok(s.allow > 0 && s.approval > 0);
   assert.ok(Object.values(APPROVERS).length >= Object.keys(RESOURCES).length);
 });
+
+test('Batch 5 F14/F15 platform menus: Owner and System Administrator get both, Finance Manager gets Launch read-only', () => {
+  const mgmt = findPortal('management');
+  const ids = (id) => modulesFor(mgmt, findRole(id)).map((m) => m.id);
+  for (const id of ['owner-ceo', 'system-admin']) for (const m of ['integration', 'launch']) assert.ok(ids(id).includes(m), `${id} ${m}`);
+  assert.ok(ids('finance-manager').includes('launch'));
+  assert.ok(!ids('finance-manager').includes('integration'));
+  assert.equal(decide(findRole('finance-manager'), 'launch', 'edit').effect, 'deny');
+  assert.equal(decide(findRole('system-admin'), 'launch', 'edit').effect, 'approval');
+});
