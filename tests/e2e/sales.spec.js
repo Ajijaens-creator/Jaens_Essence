@@ -130,3 +130,12 @@ test('Sales Copilot answers in context on Batch 3 pages', async ({ page }) => {
   await expect(page.locator('#chat')).toContainText('Recommended reorder to cover 30 days');
   await expect(page.locator('#chat')).toContainText('Draft purchase order · requires your confirmation');
 });
+
+test('Dropship: share opens a demo link dialog that closes with Escape', async ({ page }) => {
+  await page.goto('./#/dropship/catalog');
+  await page.getByRole('button', { name: 'Share Body Mist' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share Body Mist' });
+  await expect(dialog.getByLabel('Referral link (demo)')).toHaveValue(/example\.invalid\/essence\/r\/dewi15-yls-mst-030/);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});

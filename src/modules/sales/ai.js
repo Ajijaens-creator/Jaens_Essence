@@ -49,3 +49,12 @@ export function salesRespond(query, ctx = {}) {
   }
   return null;
 }
+
+/** Module-aware copilot chips for the four sales portals (used by app/ai-mock.js `suggestions`). */
+const CHIPS = {
+  commerce: { pos: ['Suggest an upsell for this basket', 'Explain partner margin'], marketplace: ['Which orders need follow-up today?'], crm: ['Suggest customer follow-ups'], campaigns: ['Suggest an upsell for this basket'], payments: ['Explain the refund approval flow'], reports: ['Explain partner margin'] },
+  distributor: { reorder: ['Recommend my reorder'], stock: ['Recommend my reorder'], targets: ['Explain partner margin'], sales: ['Explain partner margin'] },
+  agent: { buy: ['Recommend my reorder'], inventory: ['Recommend my reorder'], orders: ['Explain partner margin'], targets: ['Explain partner margin'], customers: ['Suggest customer follow-ups'] },
+  dropship: { referrals: ['Which link performs best?'], orders: ['Which link performs best?'], wallet: ['Explain my commission balance'], payouts: ['Explain my commission balance', 'Request payout'], tracking: ['Explain my commission balance'] },
+};
+export const salesSuggestions = (portalId, moduleId) => CHIPS[portalId]?.[moduleId] ?? null;

@@ -10,6 +10,9 @@
  *   tiers     – partner tier structure
  *   revenue   – 2027 plan chart + cost assumptions
  *   records   – generic demo table from data/demo.js (dataset + ctx)
+ *   ops*      – Batch 2 Operations screens (views/ops/*), see docs/BATCH2.md
+ *
+ * Optional `group` renders grouped sidebar sub-navigation (modules without a group come first).
  */
 import { WORKSPACES, WORKSPACE_GROUP } from '../modules/intelligence/workspaces.js';
 
@@ -42,19 +45,23 @@ export const PORTALS = [
     id: 'operations', name: 'Operations', icon: 'box', role: 'Operations Lead',
     tagline: 'Products, stock and fulfilment — every ritual ready on time.',
     metrics: [
-      { label: 'Product master', value: '9 SKU', note: 'Seeded from NB' },
-      { label: 'Warehouses', value: '2', note: 'Illustrative' },
-      { label: 'Orders to fulfil', value: '18', note: 'Sample' },
-      { label: 'QC holds', value: '3', note: 'Sample' },
+      { label: 'Product master', value: '9 SKU', note: '6 singles · 3 rituals' },
+      { label: 'Warehouses', value: '5', note: 'Illustrative locations' },
+      { label: 'Orders to fulfil', value: '4', note: 'Sample' },
+      { label: 'QC holds', value: '1', note: 'Sample' },
     ],
+    // Batch 2 (F03–F05): interactive operations screens, grouped in the sidebar by `group`.
     modules: [
-      m('overview', 'Overview', 'grid', 'overview'),
-      m('products', 'Product & SKU Master', 'tag', 'catalog', { price: 'retail' }),
-      m('bundling', 'Bundling & BOM', 'layers', 'bundles'),
-      m('inventory', 'Inventory & Warehouse', 'warehouse', 'records', { dataset: 'stock', ctx: { scale: 4 } }),
-      m('purchasing', 'Purchase & Receiving', 'clipboard', 'records', { dataset: 'purchases' }),
-      m('fulfillment', 'Order Fulfillment', 'package', 'records', { dataset: 'orders', ctx: { title: 'Fulfilment queue' } }),
-      m('shipping', 'Shipping & Returns', 'truck', 'records', { dataset: 'shipments' }),
+      m('overview', 'Overview', 'grid', 'opsOverview'),
+      m('products', 'Product & SKU Master', 'tag', 'opsProducts', { group: 'Product · F03' }),
+      m('bundling', 'Bundle Builder & BOM', 'layers', 'opsBundles', { group: 'Product · F03' }),
+      m('pricing', 'Pricing & Margin', 'chart', 'opsPricing', { group: 'Product · F03' }),
+      m('inventory', 'Inventory & Warehouse', 'warehouse', 'opsInventory', { group: 'Inventory · F04' }),
+      m('purchasing', 'Suppliers & Purchase Orders', 'clipboard', 'opsProcurement', { group: 'Procure & Fulfil · F05' }),
+      m('receiving', 'Receiving & QC', 'check', 'opsReceiving', { group: 'Procure & Fulfil · F05' }),
+      m('fulfillment', 'Picking & Packing', 'package', 'opsFulfillment', { group: 'Procure & Fulfil · F05' }),
+      m('shipping', 'Shipping & Returns', 'truck', 'opsShipping', { group: 'Procure & Fulfil · F05' }),
+      m('copilot', 'AI Operations Copilot', 'sparkles', 'opsCopilot', { group: 'AI' }),
     ],
   },
   {

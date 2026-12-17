@@ -87,10 +87,11 @@ test('global search: Ctrl+K, filter, arrow keys and Enter navigate', async ({ pa
 });
 
 test('demo action opens an explanatory dialog; Escape closes it and focus returns', async ({ page }) => {
-  await page.goto('./#/operations/purchasing');
-  const btn = page.getByRole('button', { name: 'New purchase order' });
+  // Batch 3 made #/distributor/reorder a live purchase builder; its stock page keeps a demo-only control.
+  await page.goto('./#/distributor/stock');
+  const btn = page.getByRole('button', { name: 'Stock count' });
   await btn.click();
-  const dialog = page.getByRole('dialog', { name: /New purchase order/ });
+  const dialog = page.getByRole('dialog', { name: /Partner stock count/ });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Not live in Batch 1');
   await page.keyboard.press('Escape');
