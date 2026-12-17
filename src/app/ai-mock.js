@@ -10,6 +10,7 @@ import { REVENUE_TARGET_2027, MONTHLY_PLAN_MILLIONS, MONTHS, COST_ASSUMPTIONS, c
 import { money, moneyShort, pct } from '../data/format.js';
 import { LOTS, ORDERS, OPS_BUNDLES, OPS_SINGLES, RECEIPTS } from '../data/operations.js';
 import { bundleCost, explodeOrder, expiryBand, fefo, receiptVariance, reorderSuggestions, unitHpp } from '../data/operations-calc.js';
+import { salesRespond, salesSuggestions } from '../modules/sales/ai.js';
 
 const has = (q, words) => words.some((w) => q.includes(w));
 
@@ -42,6 +43,8 @@ export function detectIntent(query) {
  * @returns {{ intent: string, text: string, approval?: { title: string, rows: [string,string][], note: string } }}
  */
 export function respond(query, ctx = {}) {
+  const sales = salesRespond(query, ctx); // Batch 3 contextual intents (sales portals only)
+  if (sales) return sales;
   const intent = detectIntent(query);
   const portal = ctx.portal;
   const tier = portal?.tier ? findTier(portal.tier) : null;
@@ -154,6 +157,8 @@ export function suggestions(portalId, moduleId) {
     copilot: ['Summarise today’s fulfilment', 'Which SKUs should I reorder?'],
   };
   if (portalId === 'operations' && opsByModule[moduleId]) return [...opsByModule[moduleId], 'Check stock', 'Bundle prices'];
+  const salesChips = salesSuggestions(portalId, moduleId); // Batch 3 sales portals
+  if (salesChips) return [...new Set([...salesChips, 'Explain partner margin'])].slice(0, 3).concat(['Bundle prices']);
   const byPortal = {
     management: ['Planning cost assumptions', 'Partner tiers'],
     operations: ['Which SKUs should I reorder?', 'Summarise today’s fulfilment'],

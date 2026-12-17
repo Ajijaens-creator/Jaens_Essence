@@ -38,7 +38,7 @@ export function overview({ portal }) {
       <ul class="list">
         ${portal.modules.slice(1).map((m) => `<li class="list__row">
           <div class="row" style="gap:12px;flex-wrap:nowrap;min-width:0"><span class="tile__icon" style="width:34px;height:34px">${icon(m.icon)}</span>
-          <div class="list__main"><div class="list__title">${esc(m.name)}</div><div class="list__meta">Demo screen shell · later batch</div></div></div>
+          <div class="list__main"><div class="list__title">${esc(m.name)}</div><div class="list__meta">${m.kind === 'records' ? 'Demo screen shell · later batch' : 'Interactive demo preview'}</div></div></div>
           <a class="btn btn--secondary btn--sm" href="#/${portal.id}/${m.id}" aria-label="Open ${esc(m.name)}">Open</a></li>`).join('')}
       </ul>
     </section>

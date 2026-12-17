@@ -12,6 +12,7 @@ import { bundles } from './bundles.js';
 import { tiers } from './tiers.js';
 import { revenue } from './revenue.js';
 import { permissions, settings } from './system.js';
+import { SALES_VIEWS } from '../modules/sales/views/index.js';
 import { opsOverview } from './ops/overview.js';
 import { opsProducts } from './ops/products.js';
 import { opsBundles } from './ops/bundles.js';
@@ -27,6 +28,8 @@ export const VIEWS = {
   overview, records, catalog, bundles, tiers, revenue, settings, permissions,
   // Batch 2 — Operations (F03–F05)
   opsOverview, opsProducts, opsBundles, opsPricing, opsInventory, opsProcurement, opsReceiving, opsFulfillment, opsShipping, opsCopilot,
+  // Batch 3 — Sales & partners (F06–F09)
+  ...SALES_VIEWS,
 };
 
 export function renderView(ctx) {
