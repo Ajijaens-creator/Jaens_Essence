@@ -10,6 +10,8 @@ export const shellTemplate = () => `
       <a class="wordmark" id="home-link" href="#/management/overview" aria-label="ESSENCE home">ESSENCE<span class="wordmark__sub">BUSINESS OPERATING SYSTEM</span></a>
       <button type="button" class="icon-btn sidebar__close" data-action="close-menu" aria-label="Close menu">${icon('close')}</button>
       <div class="portal-chip" id="portal-chip"></div>
+      <div class="sidebar-role"><label for="role-select-side">Active role (demo)</label>
+        <select id="role-select-side" class="select" data-action="switch-role"></select></div>
     </div>
     <div class="sidebar__body">
       <nav aria-label="Portal modules">
@@ -35,6 +37,8 @@ export const shellTemplate = () => `
         <select id="portal-select" class="select portal-select" data-action="switch-portal">
           ${PORTALS.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}
         </select>
+        <label class="visually-hidden" for="role-select">Switch role</label>
+        <select id="role-select" class="select role-select" data-action="switch-role"></select>
         <button type="button" class="search-trigger" data-action="open-search" aria-label="Search (Ctrl+K)">${icon('search')}<span class="search-trigger__text">Search…</span><kbd>Ctrl K</kbd></button>
         <button type="button" class="icon-btn" data-action="open-notifs" id="notif-btn" aria-label="Notifications">${icon('bell')}<span class="icon-btn__dot" id="notif-dot"></span></button>
         <button type="button" class="icon-btn" data-action="open-ai" aria-label="Open ESSENCE AI Copilot">${icon('sparkles')}</button>

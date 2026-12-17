@@ -15,11 +15,15 @@ import { permissions, settings } from './system.js';
 import { SALES_VIEWS } from '../modules/sales/views/index.js';
 import { workspace } from '../modules/intelligence/views/index.js';
 import { platform } from '../modules/platform/views/index.js';
+import { roleDashboard } from './role-dashboard.js';
+import { workspace as roleWorkspace } from './workspace.js';
 
-export const VIEWS = { overview, records, catalog, bundles, tiers, revenue, settings, permissions, ...SALES_VIEWS, workspace, platform };
+export const VIEWS = { overview, records, catalog, bundles, tiers, revenue, settings, permissions, ...SALES_VIEWS, workspace, platform, 'role-workspace': roleWorkspace };
 
 export function renderView(ctx) {
-  const view = VIEWS[ctx.module.kind];
+  // Role demo: a role's first module (or one flagged `dashboard`) renders the role dashboard.
+  const isDash = ctx.role && (ctx.module.id === 'overview' || ctx.module.dashboard);
+  const view = isDash ? roleDashboard : VIEWS[ctx.module.kind];
   if (!view) throw new Error(`No view registered for kind "${ctx.module.kind}"`);
   const out = view(ctx);
   return typeof out === 'string' ? { html: out } : out;

@@ -11,15 +11,15 @@
   --c-rose-strong: #9a5468;   /* text/buttons on white: 5.6:1 */
   --c-rose-deep: #7f4456;
   --c-rose-soft: #f9edf0;
-  --c-gold-text: #80602f;     /* gold used as text: 5.3:1 on white */
+  --c-gold-text: #80602f;     /* gold used as text: 5.4:1 on white */
   --c-gold-soft: #fbf3e8;
   --c-muted: #6f5d61;         /* secondary text: 6.0:1 on white */
-  --c-subtle: #8a777b;        /* captions on white: 4.5:1 */
+  --c-subtle: #78656a;        /* captions: 5.4:1 on white, ≥4.5:1 on blush (was #8a777b = 4.19:1, fixed in role demo) */
   --c-line: #eadfdd;
   --c-line-strong: #dcc8cb;
   --c-surface: #ffffff;
   --c-surface-2: #fdf9f8;
-  --c-success: #4f7a5c;
+  --c-success: #436b50;
   --c-warning: #8a6326;
   --c-scrim: rgb(45 26 34 / 0.45);
 

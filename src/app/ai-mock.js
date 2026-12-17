@@ -11,10 +11,16 @@ import { money, moneyShort, pct } from '../data/format.js';
 import { salesRespond } from '../modules/sales/ai.js';
 import { respondIntelligence, WORKSPACE_SUGGESTIONS } from '../modules/intelligence/ai.js';
 import { respondPlatform, PLATFORM_SUGGESTIONS } from '../modules/platform/ai.js';
+import { APPROVERS, RESOURCES, SCOPES } from '../data/roles.js';
+import { roleDataset } from '../data/role-demo.js';
+import { decide } from './policy.js';
 
 const has = (q, words) => words.some((w) => q.includes(w));
 
 const INTENTS = [
+  { id: 'access', words: ['access', 'akses', 'permission', 'izin', ' role', 'peran', 'can i ', 'approval', 'approve', 'persetujuan'] },
+  { id: 'work', words: ['task', 'tugas', 'pick list', 'late', 'shift', 'queue', 'antrian'] },
+  { id: 'integration', words: ['integration', 'integrasi', 'connector', ' api'] },
   { id: 'payment', words: ['payout', 'bayar', 'payment', 'transfer', 'refund', 'cairkan', 'withdraw', 'tarik'] },
   { id: 'order', words: ['order', 'pesan', 'checkout', 'beli', 'buy', 'purchase', 'restock', 'po '] },
   { id: 'bundle', words: ['bundle', 'ritual', 'paket', 'bom'] },
@@ -37,19 +43,40 @@ export function detectIntent(query) {
  * @returns {{ intent: string, text: string, approval?: { title: string, rows: [string,string][], note: string } }}
  */
 export function respond(query, ctx = {}) {
-  const sales = salesRespond(query, ctx); // Batch 3 contextual intents (sales portals only)
-  if (sales) return sales;
-  const platform = respondPlatform(query, ctx); // Batch 5 (F14–F15) platform workspaces only
-  if (platform) return platform;
+  const role = ctx.role ?? null;
   const intent = detectIntent(query);
+  // Role demo: partner roles price at their own tier (e.g. Distributor Berkembang 35%, not the portal default).
+  const portal = role?.tier && ctx.portal ? { ...ctx.portal, tier: role.tier } : ctx.portal;
+  const roleIntent = ['access', 'work'].includes(intent);
+  if (!roleIntent) {
+    const sales = salesRespond(query, { ...ctx, portal }); // Batch 3 contextual intents (sales portals only)
+    if (sales) return sales;
+    const platform = respondPlatform(query, ctx); // Batch 5 (F14–F15) platform workspaces only
+    if (platform) return platform;
+  }
   const inManagement = !ctx.portal || ctx.portal.id === 'management';
-  const b4 = !inManagement || intent === 'payment' || intent === 'order' ? null : respondIntelligence(query, ctx);
+  const b4 = roleIntent || intent === 'integration' || !inManagement || intent === 'payment' || intent === 'order' ? null : respondIntelligence(query, ctx);
   if (b4) return b4;
-  const portal = ctx.portal;
-  const tier = portal?.tier ? findTier(portal.tier) : null;
+  const tierId = role ? role.tier : portal?.tier;
+  const tier = tierId ? findTier(tierId) : null;
+  const perm = (resource) => { const d = decide(role, resource, 'create'); return d.effect === 'allow' ? 'Allowed (draft)' : d.effect === 'approval' ? `Request → ${d.approver}` : 'Not permitted for your role'; };
   const where = portal ? `${portal.name}${ctx.module && ctx.module.id !== 'overview' ? ` › ${ctx.module.name}` : ''}` : 'ESSENCE';
 
   switch (intent) {
+    case 'access': {
+      if (!role) return { intent, text: 'No role is active. Pick a role with the role switcher to see what it may do.' };
+      const allowed = role.policies.filter((x) => x.actions.some((a) => !x.approval.includes(a))).map((x) => RESOURCES[x.resource].label);
+      const gated = role.policies.filter((x) => x.approval.length).map((x) => `• ${RESOURCES[x.resource].label}: ${x.approval.join(', ')} → ${APPROVERS[x.resource]}`);
+      return { intent, text: `As ${role.name} (scope: ${SCOPES[role.scope].label}) this preview lets you work on: ${allowed.join(', ') || 'nothing directly'}.\n${gated.length ? `Requests that need approval:\n${gated.join('\n')}` : 'None of your actions need someone else’s approval.'}\nEverything else is denied by default. This is a UI preview — the real permission check must happen on the server.` };
+    }
+    case 'work': {
+      if (!role) return { intent, text: 'Pick a role to see its work queue.' };
+      const ds = roleDataset(role.queue, {});
+      const top = ds.rows.slice(0, 3).map((r) => `• ${r[ds.columns[0].key]} — ${r.status?.label ?? ''}`).join('\n');
+      return { intent, text: `Your ${ds.title.toLowerCase()} (sample data):\n${top}\nOpen a row on your dashboard to see details. I can't change these records.` };
+    }
+    case 'integration':
+      return { intent, text: 'No integration is connected in this demo: payment gateway, marketplaces, couriers, WhatsApp, AI model and accounting are all listed as “Not connected”. Connecting any of them needs Owner approval and a backend.' };
     case 'sales': {
       const q1 = MONTHLY_PLAN_MILLIONS.slice(0, 3).reduce((a, b) => a + b, 0);
       const peak = Math.max(...MONTHLY_PLAN_MILLIONS);
@@ -87,7 +114,7 @@ export function respond(query, ctx = {}) {
         text: `I've prepared a draft order for review. Nothing has been created — in ESSENCE, actions that create records need human approval, and this demo cannot execute them.`,
         approval: {
           title: 'Draft order · requires approval',
-          rows: [['Item', `${item.name} × 1`], ['Price basis', tier ? tier.name : 'Retail'], ['Total', money(unit)], ['Status', 'Not submitted (demo)']],
+          rows: [['Item', `${item.name} × 1`], ['Price basis', tier ? tier.name : 'Retail'], ['Total', money(unit)], ...(role ? [['Your permission', perm(tier && tier.kind === 'discount' ? 'partner_orders' : 'sales')]] : []), ['Status', 'Not submitted (demo)']],
           note: 'Approve is disabled in Batch 1: no order, stock or payment record will be written.',
         },
       };
@@ -98,20 +125,21 @@ export function respond(query, ctx = {}) {
         text: `Payments, payouts and refunds are sensitive actions. ESSENCE AI will never move money on its own — every such action needs explicit human approval, and in this Batch 1 demo they are disabled entirely.`,
         approval: {
           title: 'Sensitive action · blocked in demo',
-          rows: [['Requested', 'Financial transaction'], ['Policy', 'Human approval required'], ['Status', 'Not executed']],
+          rows: [['Requested', 'Financial transaction'], ['Policy', 'Human approval required'], ...(role ? [['Your permission', perm('payouts')]] : []), ['Status', 'Not executed']],
           note: 'No payment provider, wallet or bank is connected.',
         },
       };
     case 'help':
-      return { intent, text: `Hi! I'm the ESSENCE AI Copilot preview for ${where}. Try asking about:\n• the 2027 sales plan\n• product prices or ritual bundles\n• partner tiers & commission\n• stock, or drafting an order\nAll answers come from local demo data.` };
+      return { intent, text: `Hi! I'm the ESSENCE AI Copilot preview for ${where}${role ? `, working as ${role.name}` : ''}. Try asking about:\n• the 2027 sales plan\n• product prices or ritual bundles\n• partner tiers & commission\n• stock, or drafting an order\nAll answers come from local demo data.` };
     default:
       return { intent: 'fallback', text: `I can't answer that yet. In Batch 1 I'm a scripted preview without an AI model, tools or access to operational data. Try "sales plan", "partner tiers", "bundle prices" or "create order".` };
   }
 }
 
-export function suggestions(portalId, moduleId) {
+export function suggestions(portalId, moduleId, role) {
   if (portalId === 'management' && PLATFORM_SUGGESTIONS[moduleId]) return PLATFORM_SUGGESTIONS[moduleId];
   if (portalId === 'management' && WORKSPACE_SUGGESTIONS[moduleId]) return [...WORKSPACE_SUGGESTIONS[moduleId], 'Show 2027 sales plan'];
+  if (role?.ai?.length) return role.ai;
   const common = ['Show 2027 sales plan', 'Bundle prices'];
   const byPortal = {
     management: ['Planning cost assumptions', 'Partner tiers'],
