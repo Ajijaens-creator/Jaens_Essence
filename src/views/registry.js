@@ -12,8 +12,9 @@ import { bundles } from './bundles.js';
 import { tiers } from './tiers.js';
 import { revenue } from './revenue.js';
 import { permissions, settings } from './system.js';
+import { SALES_VIEWS } from '../modules/sales/views/index.js';
 
-export const VIEWS = { overview, records, catalog, bundles, tiers, revenue, settings, permissions };
+export const VIEWS = { overview, records, catalog, bundles, tiers, revenue, settings, permissions, ...SALES_VIEWS };
 
 export function renderView(ctx) {
   const view = VIEWS[ctx.module.kind];

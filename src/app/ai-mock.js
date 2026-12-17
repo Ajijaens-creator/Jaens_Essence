@@ -8,6 +8,7 @@ import { PRODUCTS, BUNDLES, bundleValue } from '../data/catalog.js';
 import { TIERS, findTier, partnerPrice } from '../data/partners.js';
 import { REVENUE_TARGET_2027, MONTHLY_PLAN_MILLIONS, MONTHS, COST_ASSUMPTIONS, costOf } from '../data/plan.js';
 import { money, moneyShort, pct } from '../data/format.js';
+import { salesRespond } from '../modules/sales/ai.js';
 
 const has = (q, words) => words.some((w) => q.includes(w));
 
@@ -34,6 +35,8 @@ export function detectIntent(query) {
  * @returns {{ intent: string, text: string, approval?: { title: string, rows: [string,string][], note: string } }}
  */
 export function respond(query, ctx = {}) {
+  const sales = salesRespond(query, ctx); // Batch 3 contextual intents (sales portals only)
+  if (sales) return sales;
   const intent = detectIntent(query);
   const portal = ctx.portal;
   const tier = portal?.tier ? findTier(portal.tier) : null;
