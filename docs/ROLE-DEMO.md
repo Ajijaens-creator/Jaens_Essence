@@ -11,9 +11,9 @@ organisation chart. All data is synthetic; nothing is saved, sent, paid or conne
 - **Role dashboards**: hero, four KPIs, quick actions, a focus panel (plan chart, stock health, partner
   tier pricing or touch POS), access preview, work queue with row details, role menu, contextual AI
   prompts and role tiles.
-- **Role sidebars**: each role sees only its own menu. Existing Batch 1 screens are reused; new
-  role workspaces (Approvals, Audit Log, AR & AP, Reconciliation, Receiving, Stock Opname, Shift
-  Closing …) use one shared `workspace` view with table, search, detail dialog, draft action and
+- **Role sidebars**: each role sees only its own menu. Existing Batch 1–4 screens (including the
+  Batch 4 F10–F13 workspaces) are reused as-is; role workspaces no batch covers yet (Approvals, Audit
+  Log, Payout Preparation, Receiving, Stock Opname, Shift Closing …) use one shared `role-workspace` view with table, search, detail dialog, draft action and
   empty / error / no-access state previews.
 - **Permission state**: opening a screen that is not in the active role's menu shows a "not in your
   menu" page and offers to switch to an assigned role that has it.
@@ -56,23 +56,23 @@ a role workspace: add `w(id, name, icon, dataset, resource)` to its `modules` an
 
 | # | Portal | Role | Data scope | Tier | Direct · gated actions | Sidebar menus |
 |---|---|---|---|---|---|---|
-| 1 | Management | Owner / CEO | Head office (all records) | — | 30 · 2 | Overview, Revenue & Profit, Partner Performance, Approvals, Finance & COA, Marketing Analytics, Reports & Forecast, Audit Log |
-| 2 | Management | Finance Manager | Head office (all records) | — | 17 · 2 | Overview, Finance & COA, AR & AP, Reconciliation, Payout Preparation, Finance Approvals, Reports & Forecast |
-| 3 | Management | Marketing Manager | Head office (all records) | — | 8 · 2 | Overview, Marketing Analytics, Campaign Planner, Customer Segments, Creative Approvals, Reports & Forecast |
+| 1 | Management | Owner / CEO | Head office (all records) | — | 30 · 2 | Overview, Revenue & Profit, Partner Performance, Approvals, Audit Log, Executive Command Center, Finance & Accounting, CRM & Loyalty, Marketing & Campaign |
+| 2 | Management | Finance Manager | Head office (all records) | — | 17 · 2 | Overview, Revenue & Profit, Payout Preparation, PO & Spend Approvals, Finance & Accounting |
+| 3 | Management | Marketing Manager | Head office (all records) | — | 8 · 2 | Overview, Revenue & Profit, Creative Review, Marketing & Campaign, CRM & Loyalty |
 | 4 | Management | System Administrator | Head office (all records) | — | 4 · 4 | Overview, Accounts & Roles, Portal Access, Audit Log, Integration Registry |
 | 5 | Operations | Operations Manager | Head office (all records) | — | 16 · 2 | Overview, Product & SKU Master, Bundling & BOM, Purchase & Receiving, Inventory & Warehouse, Order Fulfillment, Shipping & Returns |
 | 6 | Operations | Warehouse Supervisor | Assigned warehouse | — | 10 · 1 | Overview, Receiving, Inventory & Warehouse, Stock Opname, Picking & Packing, Dispatch, Stock Exceptions |
 | 7 | Operations | Inventory Staff | Assigned warehouse | — | 6 · 1 | My Tasks, Scan & Receive, Stock Movement, Batch & Expiry, Stock Count, Pick List |
 | 8 | Operations | QC & Fulfillment Staff | Own records & own customers | — | 5 · 0 | My Tasks, Quality Check, Packing Queue, Shipment Handover, Return Inspection |
-| 9 | Distributor | Distributor Utama | Own partner organisation | Distributor Utama 40% discount | 12 · 1 | Overview, Wholesale Catalog, Purchase & Reorder, My Stock, B2B Customers, Sales & Margin, Performance Targets |
-| 10 | Distributor | Distributor Berkembang | Own partner organisation | Distributor Berkembang 35% discount | 12 · 1 | Overview, Wholesale Catalog, Purchase & Reorder, My Stock, B2B Customers, Sales & Margin, Performance Targets |
-| 11 | Agent & Seller | Agen Level 1 | Own records & own customers | Agen 1 30% discount | 12 · 1 | Overview, Product Catalog, Buy Stock, My Inventory, Sales Orders, Customers, Margin & Targets |
-| 12 | Agent & Seller | Agen Level 2 | Own records & own customers | Agen 2 25% discount | 12 · 1 | Overview, Product Catalog, Buy Stock, My Inventory, Sales Orders, Customers, Margin & Targets |
-| 13 | Agent & Seller | Reseller Stok | Own records & own customers | Reseller Stok 20% discount | 11 · 1 | Overview, Product Catalog, Buy Stock, My Inventory, Sales Orders, Customers |
-| 14 | Dropship Seller | Dropship Reseller | Own records & own customers | Dropship 15% commission | 9 · 1 | Overview, Digital Catalog, Referral Links, Customer Orders, Order Tracking, Commission Wallet, Payout History |
-| 15 | Commerce | Retail Cashier | Assigned outlet | — | 6 · 2 | Overview, Point of Sale, Product Lookup, Payments, Shift Closing |
+| 9 | Distributor | Distributor Utama | Own partner organisation | Distributor Utama 40% discount | 12 · 1 | Overview, Wholesale Catalog, Purchase & Reorder, My Stock, B2B Customers, Sales & Margin, Quarterly Targets |
+| 10 | Distributor | Distributor Berkembang | Own partner organisation | Distributor Berkembang 35% discount | 12 · 1 | Overview, Wholesale Catalog, Purchase & Reorder, My Stock, B2B Customers, Sales & Margin, Quarterly Targets |
+| 11 | Agent & Seller | Agen Level 1 | Own records & own customers | Agen 1 30% discount | 12 · 1 | Overview, Product Catalog, Buy Stock, My Inventory, Sell to Customer, Customers, Margin & Targets |
+| 12 | Agent & Seller | Agen Level 2 | Own records & own customers | Agen 2 25% discount | 12 · 1 | Overview, Product Catalog, Buy Stock, My Inventory, Sell to Customer, Customers, Margin & Targets |
+| 13 | Agent & Seller | Reseller Stok | Own records & own customers | Reseller Stok 20% discount | 11 · 1 | Overview, Product Catalog, Buy Stock, My Inventory, Sell to Customer, Customers |
+| 14 | Dropship Seller | Dropship Reseller | Own records & own customers | Dropship 15% commission | 9 · 1 | Overview, Shareable Catalog, Referral Links, Submit Customer Order, Order Tracking, Commission Wallet, Payout History |
+| 15 | Commerce | Retail Cashier | Assigned outlet | — | 6 · 2 | Overview, Point of Sale, Product Lookup, Payments & Returns, Shift Closing |
 | 16 | Commerce | Outlet Supervisor | Assigned outlet | — | 12 · 1 | Overview, POS Transactions, Stock Availability, Promotions, Returns & Exceptions, Daily Closing |
-| 17 | Commerce | E-Commerce Admin | Online channels | — | 9 · 2 | Overview, Marketplace Orders, Online Catalog, Customer CRM, Shipping Status, Campaigns & Promotions |
+| 17 | Commerce | E-Commerce Admin | Online channels | — | 9 · 2 | Overview, Retail Orders, Online Catalog, Customer CRM, Shipping Status, Promotions |
 
 ## Role × resource matrix
 

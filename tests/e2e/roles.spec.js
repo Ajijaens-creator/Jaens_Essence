@@ -23,7 +23,7 @@ test('all 17 roles: every menu route renders a focused heading, no errors, no ho
       await go(page, h);
       await expect(page.locator('#page-title'), h).toBeVisible();
       await expect(page.locator('#portal-chip'), h).toContainText(role.name);
-      await expect(page.locator('#nav a'), h).toHaveCount(modulesFor(portal, role).length);
+      await expect(page.locator('#nav a.nav-link'), h).toHaveCount(modulesFor(portal, role).length);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `horizontal overflow on ${h}`).toBeLessThanOrEqual(0);
     }
@@ -53,7 +53,7 @@ test('role switcher updates dashboard, sidebar, breadcrumb and AI prompts', asyn
     await page.getByLabel('Switch role').selectOption('finance-manager');
   }
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finance Manager workspace');
-  await expect(page.locator('#nav')).toContainText('Reconciliation');
+  await expect(page.locator('#nav')).toContainText('Payout Preparation');
   await expect(page.locator('#nav')).not.toContainText('Audit Log');
   if (info.project.name !== 'mobile') await expect(page.locator('#breadcrumb')).toContainText('Finance Manager');
   await page.getByRole('button', { name: 'Open ESSENCE AI Copilot' }).click();

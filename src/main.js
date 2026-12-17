@@ -95,7 +95,7 @@ function renderChrome() {
   // Optional `group` on modules renders a heading before the first module of each group.
   let group;
   el.nav.innerHTML = modulesFor(portal, role).map((m) => {
-    const head = m.group && m.group !== group ? `<li class="nav-label nav-label--group" role="presentation">${esc(m.group)}</li>` : '';
+    const head = m.group && m.group !== group ? `<li class="nav-label nav-label--group">${esc(m.group)}</li>` : '';
     group = m.group;
     return head + link(m);
   }).join('');
