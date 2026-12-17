@@ -69,7 +69,7 @@ Implemented in the browser only: navigation, filters, search, calculators, stepp
 - `npm run lint`: clean
 - `npm test`: 40/40 unit tests pass (14 new Batch 3 tests)
 - `npm run build`: OK
-- `npm run test:e2e`: 62 passed on desktop, tablet and mobile (every route checked for heading, console errors and horizontal overflow, plus 9 new Batch 3 interaction flows)
+- `npm run test:e2e`: 92 passed on desktop, tablet and mobile after merging the Batch 2 screens (every route checked for heading, console errors and horizontal overflow, plus 10 Batch 3 interaction flows)
 
 ## Questions for Owner review
 
@@ -78,3 +78,7 @@ Implemented in the browser only: navigation, filters, search, calculators, stepp
 3. Resale price policy: the seller flow allows a custom price and flags prices above retail for review.
 4. Promotions above 20% requiring approval is an assumed threshold.
 5. Report assumptions: 8% marketplace fee and 36% average wholesale discount, used only to illustrate GMV vs net revenue.
+
+## Merge with Batch 2 screens
+
+Batch 2 `e5030bf` is merged in. Conflicts in `app/ai-mock.js`, `views/registry.js` and `styles/index.css` were resolved by keeping both batches. Batch 3 now reuses Batch 2's `suggestions(portalId, moduleId)` (module-aware chips via `salesSuggestions`) and `ui/dialog.js` `openDialog`. The Batch 1/2 demo-dialog smoke test moved from `#/distributor/reorder` (now a live purchase builder) to the demo-only "Stock count" control on `#/distributor/stock`.

@@ -1,5 +1,4 @@
 /* Batch 4 (F10–F13) additions. Uses Batch 1 tokens only. */
-.nav-label--group { list-style: none; margin: var(--s-4) var(--s-3) var(--s-1); }
 .nav-sub { list-style: none; margin: 2px 0 var(--s-2) 42px; padding: 0 0 0 var(--s-3); border-left: 1px solid var(--c-line); display: grid; gap: 1px; }
 .nav-sublink { display: block; padding: 6px var(--s-3); border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--c-muted); text-decoration: none; }
 .nav-sublink:hover { background: var(--c-rose-soft); color: var(--c-rose-deep); }
